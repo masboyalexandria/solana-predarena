@@ -15,7 +15,7 @@ import { getBalances } from "@/src/lib/server";
 // ---- devnet gas drip -------------------------------------------------------
 // Burner wallets need a little devnet SOL for fees + ATA rent. The official
 // pm-AMM faucet sometimes skips its SOL drip ("reserve"), so PredArena's
-// builder wallet tops up burners with 0.02 devnet SOL (test funds only).
+// builder wallet tops up burners with 0.06 devnet SOL (test funds only).
 // Builder secret comes from PREDARENA_BUILDER_SECRET (JSON array or base58);
 // in local dev it falls back to ~/.config/solana/predarena-devnet.json.
 
@@ -91,7 +91,7 @@ async function gasDrip(wallet: PublicKey): Promise<string | null> {
     SystemProgram.transfer({
       fromPubkey: builder.publicKey,
       toPubkey: wallet,
-      lamports: 0.02 * LAMPORTS_PER_SOL,
+      lamports: 0.06 * LAMPORTS_PER_SOL,
     }),
   );
   tx.sign(builder);
