@@ -150,7 +150,6 @@ NODE_PATH=$PWD/app/node_modules node scripts/seed-markets.cjs # featured demo ma
 
 - **Demo video:** recorded (silent, captioned, 2:20, real devnet flow:
   burner in one tap → trade with fee-shown quote → portfolio →
-  multi-outcome → create a 10-minute market → resolve → claim). YouTube
-  (Unlisted) link is added here at submission time, 7–8 Dec.
+  multi-outcome → create a 10-minute market → resolve → claim). Watch: https://youtu.be/cp08LQMz4Oo
 - **Live demo:** deployed 7–8 Dec for judging (link added here at deploy).
 - Script: [`docs/demo-script.md`](./docs/demo-script.md).

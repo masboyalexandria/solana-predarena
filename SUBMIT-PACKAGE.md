@@ -13,8 +13,7 @@ Solana Perps and Prediction Markets hackathon · deadline **9 Dec 2026, 05:00 WI
 - **Demo video:** `demo/predarena-demo.mp4` in this workspace (silent,
   captioned, 140s, 1920×1080, real devnet flow incl. create → resolve →
   claim on market `HyJxW276hsfncnS3mPAcDg2oedDXfkpMhz5jD6SJnMR6`) —
-  **upload to YouTube as Unlisted on 7–8 Dec
-  and paste the link here before submitting:** _<YOUTUBE LINK TBD>_
+  **YouTube (Unlisted): https://youtu.be/cp08LQMz4Oo**
 - **Live demo URL:** _<VERCEL URL TBD at deploy, 7–8 Dec>_
 - **Judge contact:** Telegram @ramone_01 · masboyalexandria@gmail.com
 - **Hub account:** @masboy24 (wallet EhqsvV2UzaGDMBNhTfpYnHSBH29k3h5RAEBabWj1oKEz linked)
@@ -80,9 +79,8 @@ built to keep running as a live devnet arena after judging.
    - Smoke-check the deployed URL: home loads Featured markets, burner
      + faucet works, one small trade lands.
    - Paste the URL into this file + README "Live demo" line; push.
-2. **Upload the demo video** (Mas, ~5 min): YouTube → Upload →
-   `demo/predarena-demo.mp4` → visibility **Unlisted** → send Maya the
-   link. Maya pastes it here + README and pushes.
+2. ~~Upload the demo video~~ — DONE 2 Dec by Maya: https://youtu.be/cp08LQMz4Oo (Unlisted,
+   verified in Studio).
 3. **Final repo pass** (Maya): README live-demo + video links, confirm
    `git status` clean, confirm the deployed build matches `main`.
 4. **Submit on the hub** (Maya drives, Mas's account already signed in
