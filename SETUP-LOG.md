@@ -52,15 +52,24 @@ ditulis — hasilnya dicatat di bawah setelah selesai.
   mint mUSDC; filter collateralMint = `3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`
   di app). **SMOKE OK.**
 
-## Push scaffold (langkah 6) — MENUNGGU HASIL
+## Push scaffold (langkah 6) — ✅ SELESAI 01:29 WITA
 
-- Perintah `pnpm install` (sinkron lockfile pin) + `git add -A` + commit
-  "Fase 0: scaffold app Next.js + SDK pm-AMM + setup docs" + `git push
-  origin main` dijalankan 01:30 (sesi proc_a89a75b6b5c3), masih berjalan
-  setelah 120 detik dan dipindah ke background. Hasilnya dicatat di sini
-  begitu tiba. Yang di-push: app/, scripts/smoke-test.cjs, DAY1-BRIEF.md,
-  RULES-VERIFICATION.md, SETUP-LOG.md. Keypair TIDAK ada di repo
-  (di ~/.config, di luar repo); node_modules ter-ignore oleh app/.gitignore.
+- Commit `2d649ce` "Fase 0: scaffold app Next.js + SDK pm-AMM + setup docs",
+  push `d04f665..2d649ce main -> main` ke
+  https://github.com/masboyalexandria/solana-predarena (repo bersih,
+  `git status` kosong). Yang ter-push: app/, scripts/smoke-test.cjs,
+  DAY1-BRIEF.md, RULES-VERIFICATION.md, SETUP-LOG.md.
+- Gangguan di tengah: commit pertama gagal `fatal: unable to auto-detect
+  email address` (identitas git tidak ter-set di repo ini — kemungkinan
+  hilang saat restart VM). Perbaikan: `git config user.name
+  "masboyalexandria"` + `user.email "masboyalexandria@gmail.com"` (lokal
+  repo, sama dengan author commit d04f665), lalu commit + push ulang —
+  berhasil. Keypair TIDAK ada di repo (di ~/.config, di luar repo);
+  node_modules ter-ignore oleh app/.gitignore.
+- **Fase 0 SELESAI PENUH.** Sisa sebelum coding produk: (a) deadline resmi
+  dari hub setelah launch ~21:00 (cron 21:05); (b) SOL devnet untuk builder
+  wallet (saat ini 0 SOL; coba faucet lagi setelah 1 jam / airdrop publik);
+  (c) wallet hub Mas ditautkan (langkah tangan Mas, sebelum submit).
 
 ## Yang teramati sebelum flag (dari satu exec yang sempat jalan)
 
@@ -103,3 +112,15 @@ Tanpa KYC (berhenti bila hub minta verifikasi identitas); tanpa bayar;
 jangan login sebagai Mas; jangan tautkan wallet (langkah tangan Mas);
 jangan submit proyek; jangan tulis kode produk sebelum deadline
 dikonfirmasi (cek paralel lewat browser, target internal 6 Des 05:00 WITA).
+
+## Update SOL builder wallet — 1 Des 09:56 WITA
+- Faucet pm-AMM diklaim lagi (klaim ke-2, >8 jam setelah klaim pertama): 1.000 mUSDC masuk lagi (sig `5LkN6NdM3L8ma1VhowB9XXGWBSQSfrsTBGqciS61aqdciUWzx7khf177xNFatnaWDvYipQACQc1thiEAfLD2PnzJ`), tapi **SOL tetap 0** — drip SOL masih di-skip ("reserve", cadangan SOL faucet masih kosong).
+- `solana airdrop 1` dicoba lagi (09:56): gagal lagi, rate limit. Saldo builder tetap **0 SOL**.
+- Blokir Day 4 tetap: buat market butuh ~0,05 SOL. Opsi berikutnya: faucet.solana.com (butuh browser, ada CAPTCHA — langkah tangan Mas bila perlu), atau coba lagi faucet pm-AMM/airdrop publik di lain waktu (cadangan bisa terisi ulang). Jangan di-loop.
+
+## Persiapan coding (1 Des ~10:05–10:35 WITA, agen utama)
+- **llms.txt dibaca penuh** (678 baris, sumber resmi https://predict-pm-amm.dev/llms.txt): API surface lengkap terverifikasi — `PmAmmClient.readOnly/fromProvider`, `fetchAllMarkets(443)`, `send.*` (createMarket/swap/resolveMarket/claimWinnings), `flows.*`, tipe input/akun, math `@pm-amm/sdk/math` (i80f48ToNumber, priceFromReserves, estimateSwapOutput — hanya buy + fee-unaware), error mapAnchorError, SWAP_FEE_BPS=200, CU default 400k / heavy 1,4 jt.
+- **Helpers resmi disalin** ke `app/src/lib/pm-amm-helpers.ts`: `marketState`, `quoteSwap` (6 arah, fee 2% termasuk), `minOutput` (default slippage 1%), `fetchMarkets` (satu RPC call) — dari https://predict-pm-amm.dev/helpers/pm-amm-helpers.ts. Dua baris dipulihkan dari artefak ekstraksi teks (return multi-baris + signature `quoteSwap` yang terlipat dengan koma stray); logika tidak berubah. File lolos `tsc --noEmit`.
+- **Bug scaffold diperbaiki:** `app/app/layout.tsx` memakai `LayoutProps<"/">` yang tidak ada di Next 16 → diganti `{ children: ReactNode }` (+ import type ReactNode). `tsc --noEmit` kini BERSIH (exit 0).
+- DAY1-BRIEF §8.2 sebagian teratasi: helpers sudah dibaca + disalin. Masih belum dibaca: burner kit (`burner.ts`/`useBurnerWallet.ts`/README), quickstart `index.cjs`, SDK README, `doc/api-reference.md` — baca saat coding membutuhkannya.
+- Commit menyusul: helpers + layout fix + log ini (push ke main).
