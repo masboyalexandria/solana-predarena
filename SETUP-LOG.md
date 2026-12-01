@@ -208,3 +208,33 @@ dikonfirmasi (cek paralel lewat browser, target internal 6 Des 05:00 WITA).
 - **Docs**: README ditulis ulang (arsitektur, run lokal, deploy Vercel),
   `docs/demo-script.md`, `app/.env.example`.
 - **Belum**: deploy publik (sengaja — slot 7–8 Des), video demo, submisi hub.
+
+## 2 Des 2026 — Finishing prep (verifikasi + video demo + paket submit)
+
+- **Verifikasi bersih:** `pnpm install` (pnpm 12.23.0 di-install ulang) +
+  `pnpm build` bersih; server produksi port 3100 (dengan
+  `PREDARENA_BUILDER_SECRET` dari keypair builder): `/`, `/create`,
+  `/portfolio`, `/how`, `/market/<pda>` semua 200. `/api/markets` memuat
+  60 market live; 7 featured tampil (5 binary + leg grup SOL/ETH/BTC/HYPE;
+  lifecycle demo lama sudah resolved sehingga tidak di daftar live).
+- **Video demo DIREKAM** (`demo/predarena-demo.mp4`, silent + caption,
+  140 dtk, 1920×1080, H.264, ~5,2 MB): home → burner + faucet → buy YES
+  10 mUSDC di market SOL>$100 (quote fee 2% tampil) → portfolio →
+  multi-outcome leg SOL → create market demo 10 menit
+  `HyJxW276hsfncnS3mPAcDg2oedDXfkpMhz5jD6SJnMR6` (seed 60%, 100 mUSDC) →
+  buy YES 20 → expiry → resolve YES → claim → portfolio. Semua transaksi
+  nyata di devnet. Catatan perekaman: Chrome VM tidak bisa CONNECT ke
+  RPC devnet lewat proxy egress (ERR_TUNNEL_CONNECTION_FAILED) — request
+  RPC diteruskan lewat Node fetch saat perekaman saja (aplikasi tidak
+  diubah; di browser juri normal tidak ada masalah ini).
+- **Temuan UX (belum diubah — keputusan finishing 7–8 Des):** drip gas
+  burner 0,02 SOL cukup untuk trading, tetapi buat market butuh saldo
+  ≥0,05 SOL (rent). Saat cadangan SOL faucet pm-AMM kosong, burner baru
+  tidak bisa create market sampai dapat SOL tambahan. Untuk perekaman,
+  burner demo ditop-up 0,15 SOL dari builder wallet. Opsi perbaikan
+  nanti: naikkan drip builder menjadi 0,06 SOL (perubahan satu baris di
+  `app/api/faucet/route.ts`) — belum diterapkan atas instruksi
+  "jangan ubah perilaku aplikasi" pada tugas ini.
+- **Paket submit:** `SUBMIT-PACKAGE.md` (field form siap salin, deskripsi,
+  kontak juri, checklist 7–8 Des: deploy Vercel → upload YouTube unlisted
+  oleh Mas → submit hub sebelum 9 Des 05:00 WITA).
