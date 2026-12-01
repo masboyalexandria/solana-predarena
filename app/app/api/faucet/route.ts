@@ -73,7 +73,7 @@ let dripDay = "";
 
 async function gasDrip(wallet: PublicKey): Promise<string | null> {
   const builder = await loadBuilder();
-  if (!builder) throw new Error("gas drip not configured (PREDARENA_BUILDER_SECRET unset)");
+  if (!builder) throw new Error("gas drip not configured");
   if (wallet.equals(builder.publicKey)) return null;
   const today = new Date().toISOString().slice(0, 10);
   if (dripDay !== today) {
@@ -137,7 +137,8 @@ export async function POST(req: NextRequest) {
     });
     faucet = { status: res.status, body: await res.json().catch(() => null) };
   } catch (e) {
-    faucet = { status: 502, body: { error: e instanceof Error ? e.message : "faucet unreachable" } };
+    console.error("faucet upstream failed", e);
+    faucet = { status: 502, body: { error: "faucet unreachable" } };
   }
 
   let dripSig: string | null = null;
@@ -145,7 +146,8 @@ export async function POST(req: NextRequest) {
   try {
     dripSig = await gasDrip(wallet);
   } catch (e) {
-    dripError = e instanceof Error ? e.message : "gas drip failed";
+    console.error("gas drip failed", e);
+    dripError = "gas drip failed";
   }
 
   const balances = await getBalances(walletStr).catch(() => null);

@@ -11,7 +11,7 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ pda: strin
     return NextResponse.json(data);
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "failed to load market" },
+      { error: "failed to load market" },
       { status: 502 },
     );
   }

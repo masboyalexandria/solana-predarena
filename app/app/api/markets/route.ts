@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(data);
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "failed to load markets" },
+      { error: "failed to load markets" },
       { status: 502 },
     );
   }

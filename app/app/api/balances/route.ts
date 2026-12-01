@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(await getBalances(owner));
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "failed to load balances" },
+      { error: "failed to load balances" },
       { status: 502 },
     );
   }

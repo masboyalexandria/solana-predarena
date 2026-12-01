@@ -16,7 +16,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ positions });
   } catch (e) {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : "failed to load portfolio" },
+      { error: "failed to load portfolio" },
       { status: 502 },
     );
   }
