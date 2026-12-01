@@ -10,7 +10,7 @@ import { TxStatus, friendlyError, runTx, type TxState } from "./WalletButton";
 import { PROGRAM_ID, RAW, USDC_MINT } from "@/src/lib/constants";
 import { fmtPct, fmtPrice, fmtShares, fmtUsdc } from "@/src/lib/format";
 import { marketState, minOutput, quoteSwap } from "@/src/lib/pm-amm-helpers";
-import type { MarketDTO } from "@/src/lib/types";
+import type { MarketDetailDTO } from "@/src/lib/types";
 import { useWallet } from "@/src/lib/wallet";
 
 type Side = "yes" | "no";
@@ -32,11 +32,10 @@ export default function TradeBox({
   dto,
   onTraded,
 }: {
-  dto: MarketDTO;
+  dto: MarketDetailDTO;
   onTraded: () => void;
 }) {
   const w = useWallet();
-  const [account, setAccount] = useState<MarketAccount | null>(null);
   const [pos, setPos] = useState<{ yes: number; no: number }>({ yes: 0, no: 0 });
   const [lp, setLp] = useState<{ shares: number; deposited: number } | null>(null);
   const [mode, setMode] = useState<"buy" | "sell">("buy");
@@ -54,10 +53,24 @@ export default function TradeBox({
     [w.connection],
   );
 
+  // Rebuild the account shape the official quote helpers need from the
+  // server-provided raw fields — quotes stay instant and RPC-independent.
+  const account = useMemo<MarketAccount>(
+    () =>
+      ({
+        endTs: new BN(dto.raw.endTs),
+        lZero: new BN(dto.raw.lZero),
+        reserveYes: new BN(dto.raw.reserveYes),
+        reserveNo: new BN(dto.raw.reserveNo),
+        lastAccrualTs: new BN(dto.raw.lastAccrualTs),
+        resolved: dto.status === "resolved",
+        winningSide: dto.winner === "yes" ? 1 : dto.winner === "no" ? 2 : 0,
+      }) as MarketAccount,
+    [dto.raw, dto.status, dto.winner],
+  );
+
   const refresh = useCallback(async () => {
     try {
-      const acc = await readClient.fetchMarket(marketPk);
-      setAccount(acc);
       if (w.publicKey) {
         const [yes, no] = await Promise.all([
           ataBalance(readClient, w.publicKey, readClient.yesMint(marketPk)),
@@ -80,6 +93,7 @@ export default function TradeBox({
   }, [readClient, marketPk, w.publicKey]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- external data fetch + poll
     void refresh();
     const t = setInterval(() => {
       if (!document.hidden) void refresh();
@@ -87,8 +101,8 @@ export default function TradeBox({
     return () => clearInterval(t);
   }, [refresh]);
 
-  const state = account ? marketState(account) : null;
-  const spot = state?.price ?? dto.price;
+  const state = marketState(account);
+  const spot = state.price;
   const amountNum = Number(amount) || 0;
   const amountRaw = Math.floor(amountNum * RAW);
   const direction: SwapDirection =
@@ -101,7 +115,7 @@ export default function TradeBox({
         : "noToUsdc";
 
   const quote = useMemo(() => {
-    if (!account || amountRaw <= 0 || dto.status !== "live") return null;
+    if (amountRaw <= 0 || dto.status !== "live") return null;
     try {
       return quoteSwap(account, direction, amountRaw);
     } catch {
@@ -192,6 +206,25 @@ export default function TradeBox({
     );
     setConfirmResolve(null);
     if (sig) await afterTx();
+  };
+
+  const [confirmGroupLeg, setConfirmGroupLeg] = useState<number | null>(null);
+  const doResolveGroup = async (winningLeg: number) => {
+    if (!dto.group) return;
+    setTx({ phase: "sending" });
+    try {
+      await w.getClient().flows.resolveGroup({
+        group: new PublicKey(dto.group.pda),
+        legMarkets: dto.group.legs.map((l) => new PublicKey(l.pda)),
+        winningLeg,
+        onProgress: (label) => setTx({ phase: "sending", message: label }),
+      });
+      setTx({ phase: "done", message: "Group resolved — winning leg pays out, others settle NO." });
+      setConfirmGroupLeg(null);
+      await afterTx();
+    } catch (e) {
+      setTx({ phase: "error", message: friendlyError(e) });
+    }
   };
 
   const doDeposit = async () => {
@@ -337,7 +370,7 @@ export default function TradeBox({
               </dl>
             ) : (
               <p className="mt-3 rounded-xl bg-panel-2 p-3 text-sm text-muted">
-                {account ? "Enter an amount to see a live quote." : "Loading market state…"}
+                Enter an amount to see a live quote.
               </p>
             )}
 
@@ -499,10 +532,64 @@ export default function TradeBox({
           )}
         </section>
       )}
-      {dto.status === "expired" && dto.isGroupLeg && (
-        <p className="rounded-2xl border border-line bg-panel p-4 text-sm text-muted">
-          This is a leg of a multi-outcome market — the group creator resolves all legs together.
-        </p>
+      {dto.status === "expired" && dto.isGroupLeg && dto.group && (
+        <section className="rounded-2xl border border-accent/40 bg-panel p-4">
+          <h3 className="mb-1 font-semibold">Multi-outcome market: “{dto.group.name}”</h3>
+          {dto.group.resolved ? (
+            <p className="text-sm text-muted">
+              Resolved — winning outcome:{" "}
+              <strong className="text-foreground">
+                {dto.group.winningLeg !== null
+                  ? dto.group.legs[dto.group.winningLeg]?.name
+                  : "none"}
+              </strong>
+              . Winners claim on the winning leg&apos;s page.
+            </p>
+          ) : w.publicKey?.toBase58() === dto.group.authority ? (
+            <>
+              <p className="mb-3 text-sm text-muted">
+                You created this group. Pick the winning outcome — all legs settle together.
+              </p>
+              {confirmGroupLeg !== null ? (
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => doResolveGroup(confirmGroupLeg)}
+                    disabled={tx.phase === "sending"}
+                    className="flex-1 rounded-xl bg-accent px-4 py-2.5 font-semibold text-black hover:brightness-110 disabled:opacity-50"
+                  >
+                    Confirm “{dto.group.legs[confirmGroupLeg]?.name}” wins
+                  </button>
+                  <button
+                    onClick={() => setConfirmGroupLeg(null)}
+                    className="rounded-xl border border-line px-4 py-2.5 hover:border-muted"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {dto.group.legs.map((l, i) => (
+                    <button
+                      key={l.pda}
+                      onClick={() => setConfirmGroupLeg(i)}
+                      className="rounded-xl border border-line px-3 py-2 text-sm hover:border-accent/60"
+                    >
+                      {l.name} wins
+                    </button>
+                  ))}
+                </div>
+              )}
+              {tx.phase === "sending" && tx.message && (
+                <p className="mt-2 text-sm text-muted">{tx.message}</p>
+              )}
+            </>
+          ) : (
+            <p className="text-sm text-muted">
+              The group creator resolves all outcomes together. This leg settles YES only if it is
+              picked as the winner.
+            </p>
+          )}
+        </section>
       )}
 
       {/* ---- liquidity panel ---- */}

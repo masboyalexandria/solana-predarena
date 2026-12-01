@@ -8,7 +8,7 @@ import { StatusBadge } from "@/src/components/MarketCard";
 import PriceChart from "@/src/components/PriceChart";
 import TradeBox from "@/src/components/TradeBox";
 import { solscanAccount, solscanTx } from "@/src/lib/constants";
-import { fmtDate, fmtPct, fmtPrice, fmtUsdc, shortAddr } from "@/src/lib/format";
+import { fmtDate, fmtDateShort, fmtPct, fmtPrice, fmtUsdc, shortAddr } from "@/src/lib/format";
 import type { MarketDetailDTO } from "@/src/lib/types";
 
 export default function MarketPage({ params }: { params: Promise<{ pda: string }> }) {
@@ -50,6 +50,7 @@ function MarketDetail({ params }: { params: Promise<{ pda: string }> }) {
   }, [pda]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- external data fetch + poll
     void load();
     const t = setInterval(() => {
       if (!document.hidden) void load();
@@ -90,6 +91,11 @@ function MarketDetail({ params }: { params: Promise<{ pda: string }> }) {
         </Link>
         <div className="mt-2 flex flex-wrap items-start gap-3">
           <h1 className="max-w-3xl text-2xl font-bold leading-tight sm:text-3xl">{data.name}</h1>
+          {data.group && (
+            <p className="mt-1 max-w-3xl text-muted">
+              Outcome of: <span className="text-foreground">“{data.group.name}”</span>
+            </p>
+          )}
           <StatusBadge m={data} />
           {data.featured && (
             <span className="rounded bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-accent">
@@ -157,8 +163,8 @@ function MarketDetail({ params }: { params: Promise<{ pda: string }> }) {
                 label: "Liquidity (vault)",
                 value: data.liquidityUsdc !== null ? `${fmtUsdc(data.liquidityUsdc)} USDC` : "—",
               },
-              { label: "Shares minted", value: fmtUsdc(data.activity) },
-              { label: "Opened", value: fmtDate(data.startTs) },
+              { label: "Shares outstanding", value: fmtUsdc(data.shares) },
+              { label: "Opened", value: fmtDateShort(data.startTs) },
               {
                 label: "Seed price",
                 value: data.seedBps > 0 ? fmtPct(data.seedBps / 10_000, 0) : "50%",
@@ -170,6 +176,45 @@ function MarketDetail({ params }: { params: Promise<{ pda: string }> }) {
               </div>
             ))}
           </section>
+
+          {/* sibling legs for multi-outcome markets */}
+          {data.group && (
+            <section className="rounded-2xl border border-line bg-panel p-4">
+              <h2 className="mb-1 font-semibold">Outcomes — “{data.group.name}”</h2>
+              <p className="mb-3 text-sm text-muted">
+                One of these outcomes wins. Each leg trades as its own YES/NO market; prices should
+                sum to ~100%.
+              </p>
+              <ul className="space-y-2">
+                {data.group.legs.map((l) => (
+                  <li key={l.pda}>
+                    <Link
+                      href={`/market/${l.pda}`}
+                      className={`flex items-center gap-3 rounded-xl border px-3 py-2 ${
+                        l.pda === data.pda
+                          ? "border-accent bg-accent/10"
+                          : "border-line bg-panel-2 hover:border-accent/50"
+                      }`}
+                    >
+                      <span className="min-w-0 flex-1 truncate font-medium">{l.name}</span>
+                      {l.winner === "yes" && (
+                        <span className="rounded bg-yes/20 px-2 py-0.5 text-[11px] font-bold text-yes">
+                          WINNER
+                        </span>
+                      )}
+                      <span className="font-mono text-yes">{fmtPct(l.price)}</span>
+                      <span className="hidden h-2 w-24 overflow-hidden rounded-full bg-no/40 sm:block">
+                        <span
+                          className="block h-full bg-yes"
+                          style={{ width: `${Math.round(l.price * 100)}%` }}
+                        />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* recent trades */}
           <section className="rounded-2xl border border-line bg-panel p-4">
@@ -208,7 +253,7 @@ function MarketDetail({ params }: { params: Promise<{ pda: string }> }) {
                             {shortAddr(t.trader)}
                           </a>
                         </td>
-                        <td className="py-2 text-muted">{fmtDate(t.ts)}</td>
+                        <td className="py-2 text-muted">{fmtDateShort(t.ts)}</td>
                       </tr>
                     ))}
                   </tbody>

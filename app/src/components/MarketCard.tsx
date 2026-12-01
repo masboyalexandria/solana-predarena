@@ -36,7 +36,7 @@ export default function MarketCard({ m }: { m: MarketDTO }) {
     >
       <div className="flex items-start justify-between gap-2">
         <h3 className="line-clamp-2 min-h-[2.6em] text-[15px] font-semibold leading-snug text-foreground group-hover:text-accent">
-          {m.name}
+          {m.groupName ? `${m.groupName} — ${m.name}` : m.name}
         </h3>
         <StatusBadge m={m} />
       </div>
@@ -69,7 +69,7 @@ export default function MarketCard({ m }: { m: MarketDTO }) {
           </span>
         </span>
         <span>
-          Shares <span className="font-mono text-foreground">{fmtUsdc(m.activity, 0)}</span>
+          Shares <span className="font-mono text-foreground">{fmtUsdc(m.shares, 0)}</span>
         </span>
         {m.status === "live" ? (
           <span className="ml-auto">

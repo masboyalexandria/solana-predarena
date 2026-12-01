@@ -39,6 +39,7 @@ export default function PortfolioPage() {
   }, [w.publicKey]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- external data fetch + poll
     void load();
     const t = setInterval(() => {
       if (!document.hidden) void load();
@@ -159,7 +160,7 @@ export default function PortfolioPage() {
                     href={`/market/${p.market.pda}`}
                     className="font-semibold hover:text-accent"
                   >
-                    {p.market.name}
+                    {p.market.groupName ? `${p.market.groupName} — ${p.market.name}` : p.market.name}
                   </Link>
                   <StatusBadge m={p.market} />
                 </div>

@@ -162,3 +162,49 @@ dikonfirmasi (cek paralel lewat browser, target internal 6 Des 05:00 WITA).
   claim → payout tepat 8.6592 mUSDC (= YES dipegang), kedua sisi terbakar
   sig `5rk7Le9CBwy22UW41BZVvvuQfS48shpHtwGGxGcj3vcrWaieyfury6nnMftLtAkZwRwLAJjQGGUuWxd8qkLPYCMY`.
   Saldo builder sesudah: 4.9444 SOL, 4.794.87 mUSDC.
+
+## 1 Des 2026 ~15:00–15:55 UTC — Milestone 2: judge sim, seeding, multi-outcome, polish
+
+- **Judge simulation PASSED** (`scripts/judge-sim.cjs`): burner segar
+  `FgWzNA5J5vrRHECqbScc72YcgHrNQCGFGD7ekp4L9xEG` → `POST /api/faucet`
+  1.000 mUSDC (sig `3t79hiRzon98adk6EYGkaS1TP7av5cSQ4uBS6cjEdZaxG8tdx8CCSxKVyjpz2gvvnfT9KnkPU2aS7MpDwSSF2aR9`,
+  SOL faucet dilewati "reserve") → gas drip PredArena 0.02 SOL
+  sig `35oZ2XemdoLuVZGLfiiSfaWeGLmrMjUtZzTfH4a896aTXgKnHe7z4e6CTmSGMf1LSEcJCcZXUgEykpP3GrSsfRw2`
+  → buy YES 10 mUSDC di `8e1grmPxeLrpZ9SYQzfR2VqxJ7K5Ercb3ZoEUCECdExR`
+  terisi tepat di quote (20.3620 YES)
+  sig `4Rx81YNotx8KFa8Th5rXY6JTysWhjTbCbXXF5QMYYzC8o76RrFfe4qkqTG5XwaJPGSdHQxS4b5nkqhuv9x4VReMq`
+  → `/api/portfolio` menampilkan posisi.
+- **5 Featured market di-seed** (`scripts/seed-markets.cjs`, ~15:07 UTC):
+  SOL>$100 `EiDY19GUbML8geGuM6SFwZExqQLCkLEqeJvpNcrGaz7F`;
+  BTC>$120k `D5foWUXr9qoD3X3KKupJzehuMWj65DKkDn8vyi6yVaHb`;
+  ETH vs SOL `ByLnoRXGouxZSzyymbzxySUujhvmLFay9ee4e5feVaeP`;
+  Fed cut `4agFD9gMMkMZQxnJQZY5LSf5wyzgQgisG3Eanj1J4Qeq`;
+  lifecycle demo `4ZZBkUcPwEejYFj5kqCjBXCyfPp54BLjyLYCkXDiMzdF` —
+  **resolved YES** sig `3hUiXfG2CdUfjyQ7ypiNxjWCuEfW1UDjb6ok6pN1oztverSbpdQ3V35HHg5yQ63VRuY44eo4hff1aHqzJUYofM4K`,
+  claim sig `4h1RrjuCV58YSbaoYtdnHiQRovZWV8qdKbHZGPdKZLK4oAinj8kXBYiYpiGGpw4mFavScy7SzMaUjZFyyHZ3ALu9`.
+  Market yatim E2E `92Tedeopufnir36k6xvHRJjdfBgbqbjNcKGC9i1YFYMt` resolved YES
+  sig `4WG3XWop1JHP5ijqTyg94HpL2AaKJ93cUo69Jkbc1G1V4wtE7djKy76XpeUK6hPDcRyenzV39wwxDC2Hr1WR7sTK`.
+- **Multi-outcome (group) E2E PASSED** (`scripts/group-e2e.cjs`): grup
+  `HKGHMjeGdJw4jZpC5yA3ezaqqsaGvEMbs56fnVRDJm1z` 3 leg @ 0.333 →
+  buy YES leg Beta sig `2jcYkkN21xaYe3Y21PTb5viCmnTTRKqD5YWXMnR1gZDCPqq5w8BrtJNKk5gVA6qtzYJLZzocx6Ry6SuFJ3tcAoEa`
+  → resolveGroup winningLeg=1 (leg lain settle NO) → claim payout tepat
+  24.8151 mUSDC sig `5UDzKZnVu86uCJauSK8b51BvMqRM1XNu5NYkVJL5pQUE8CKn8BLp1A59XLM4pvGCtAHbuDiGtvDCixvGJaiFpJqn`.
+- **Grup Featured di-seed** (`scripts/seed-group.cjs`): "Which asset performs
+  best over the next 7 days?" grup `2xy9yUG3k5KbXTmF5ZxXuBxSqk1UCD5Z6VqujiXZHPQR`;
+  leg SOL `ALuu1UkTHfvCLc3tjDL87GoR69QxFwB2e4pieY6DFGHB` 0.719,
+  ETH `FZBDhzyzqgGm5EAKpNCNj2nF2J5uVwgYvBEXbkZfPGpW` 0.515,
+  BTC `C1EaBGVzn3iWhyLJ8t2BK4DDpTrfH9FH6hbLYQZY22fx` 0.372,
+  HYPE `966e28FQEXoSpY3KBMy43KE6NwivEAido3y27nzxBxiY` 0.250.
+- **Refactor data**: metrik "Shares" kini dari supply mint YES+NO (bukan
+  totalYes/NoDistributed yang tidak mencerminkan volume swap); stats global
+  di hero; quote TradeBox dihitung dari raw state server (instan, tanpa RPC
+  browser); kartu leg menampilkan pertanyaan grup.
+- **Multi-outcome UI**: mode Multi-outcome di /create (2–8 outcome,
+  `flows.createGroup`), panel Outcomes + resolusi grup oleh creator di
+  halaman leg (`flows.resolveGroup`).
+- **Kualitas**: `tsc --noEmit` bersih, `pnpm lint` bersih, `pnpm build`
+  bersih; server produksi lokal (port 3100) semua halaman 200; screenshot
+  home/market/create direview.
+- **Docs**: README ditulis ulang (arsitektur, run lokal, deploy Vercel),
+  `docs/demo-script.md`, `app/.env.example`.
+- **Belum**: deploy publik (sengaja — slot 7–8 Des), video demo, submisi hub.

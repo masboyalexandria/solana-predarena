@@ -16,12 +16,14 @@ export interface MarketDTO {
   winner: "yes" | "no" | null;
   /** USDC sitting in the market vault (human units), null when not fetched. */
   liquidityUsdc: number | null;
-  /** YES+NO shares distributed so far (human units) — activity proxy. */
-  activity: number;
+  /** YES+NO shares outstanding (mint supplies, human units). */
+  shares: number;
   /** Seed price in bps (0 = legacy 50/50). */
   seedBps: number;
   /** True when this market is a leg of a multi-outcome group. */
   isGroupLeg: boolean;
+  /** The group's question, when this market is a leg. */
+  groupName: string | null;
   yesMint: string;
   noMint: string;
 }
@@ -41,6 +43,25 @@ export interface MarketDetailDTO extends MarketDTO {
   trades: TradePoint[];
   /** Price history points (seed + trades + current), ascending by ts. */
   history: { ts: number; price: number }[];
+  /** Raw i80f48/BN fields (decimal strings) so the client can quote exactly
+   *  with the official helpers without an extra RPC round-trip. */
+  raw: {
+    endTs: string;
+    lZero: string;
+    reserveYes: string;
+    reserveNo: string;
+    lastAccrualTs: string;
+  };
+  /** Present when this market is a leg of a multi-outcome group. */
+  group: {
+    pda: string;
+    name: string;
+    authority: string;
+    resolved: boolean;
+    /** Index of the winning leg once resolved, else null. */
+    winningLeg: number | null;
+    legs: { pda: string; name: string; price: number; status: MarketStatus; winner: "yes" | "no" | null }[];
+  } | null;
 }
 
 export interface PositionDTO {

@@ -148,6 +148,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   // Restore burner from localStorage on mount.
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time browser capability + localStorage restore
     setPhantomAvailable(!!getPhantom());
     try {
       const raw = localStorage.getItem(LS_KEY);
@@ -179,6 +180,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!publicKey) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- external data fetch + poll
     void refreshBalances();
     const t = setInterval(() => {
       if (!document.hidden) void refreshBalances();

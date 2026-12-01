@@ -19,7 +19,11 @@ const DURATIONS: { label: string; secs: number }[] = [
 export default function CreatePage() {
   const w = useWallet();
   const router = useRouter();
+  const [kind, setKind] = useState<"binary" | "multi">("binary");
   const [question, setQuestion] = useState("");
+  const [outcomes, setOutcomes] = useState<string[]>(["", ""]);
+  const [budgetPerLeg, setBudgetPerLeg] = useState("50");
+  const [progress, setProgress] = useState<string | null>(null);
   const [duration, setDuration] = useState(86400);
   const [customHours, setCustomHours] = useState("");
   const [seedPct, setSeedPct] = useState(50);
@@ -28,6 +32,7 @@ export default function CreatePage() {
   const [funding, setFunding] = useState(false);
   const [nowMs, setNowMs] = useState<number | null>(null);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- clock sync for the ends-at preview
     setNowMs(Date.now());
     const t = setInterval(() => setNowMs(Date.now()), 30_000);
     return () => clearInterval(t);
@@ -41,7 +46,13 @@ export default function CreatePage() {
   const seedNum = Number(seedUsdc) || 0;
   const usdcBal = w.balances?.usdc ?? 0;
   const solBal = w.balances?.sol ?? 0;
-  const canAfford = seedNum <= usdcBal && solBal >= 0.05;
+  const legs = outcomes.map((o) => o.trim()).filter(Boolean);
+  const legsValid =
+    kind === "binary" ||
+    (legs.length >= 2 && legs.length <= 8 && legs.every((l) => bytesOf(l) >= 1 && bytesOf(l) <= 32));
+  const budgetNum = Number(budgetPerLeg) || 0;
+  const totalCost = kind === "binary" ? seedNum : budgetNum * legs.length;
+  const canAfford = totalCost <= usdcBal && solBal >= 0.05;
 
   const fund = async () => {
     if (!w.publicKey) return;
@@ -63,6 +74,22 @@ export default function CreatePage() {
     const sig = await runTx(
       setTx,
       async () => {
+        if (kind === "multi") {
+          const res = await w.getClient().flows.createGroup(
+            {
+              name: question.trim(),
+              legNames: legs,
+              durationSecs,
+              budgetPerLegUsdc: budgetNum,
+            },
+            (label, step) => setProgress(`Step ${step}: ${label}`),
+          );
+          setProgress(null);
+          // Land on the first leg; siblings are listed on its page.
+          const client = w.getClient();
+          pda = client.marketPda(res.legMarketIds[0]).toBase58();
+          return res.groupPda;
+        }
         const res = await w.getClient().send.createMarket({
           name: question.trim(),
           durationSecs,
@@ -92,6 +119,23 @@ export default function CreatePage() {
       </div>
 
       <section className="space-y-5 rounded-2xl border border-line bg-panel p-5">
+        <div className="grid grid-cols-2 rounded-xl bg-panel-2 p-1 text-sm font-semibold">
+          {(
+            [
+              ["binary", "Binary YES/NO"],
+              ["multi", "Multi-outcome"],
+            ] as const
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              onClick={() => setKind(k)}
+              className={`rounded-lg py-1.5 ${kind === k ? "bg-accent text-black" : "text-muted hover:text-foreground"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
         <div>
           <label className="text-xs uppercase tracking-wide text-muted">Question</label>
           <input
@@ -104,6 +148,49 @@ export default function CreatePage() {
             {qBytes}/64 bytes{qBytes > 64 ? " — too long for the on-chain name field" : ""}
           </div>
         </div>
+
+        {kind === "multi" && (
+          <div>
+            <label className="text-xs uppercase tracking-wide text-muted">
+              Outcomes (2–8, one winner)
+            </label>
+            <div className="mt-1 space-y-2">
+              {outcomes.map((o, i) => (
+                <div key={i} className="flex gap-2">
+                  <input
+                    value={o}
+                    onChange={(e) =>
+                      setOutcomes(outcomes.map((x, j) => (j === i ? e.target.value : x)))
+                    }
+                    placeholder={`Outcome ${i + 1} (e.g. ${["SOL", "ETH", "BTC"][i] ?? "…"})`}
+                    className="min-w-0 flex-1 rounded-xl border border-line bg-panel-2 px-3 py-2.5 outline-none focus:border-accent/60"
+                  />
+                  {outcomes.length > 2 && (
+                    <button
+                      className="shrink-0 rounded-xl border border-line px-3 hover:border-no/60 hover:text-no"
+                      onClick={() => setOutcomes(outcomes.filter((_, j) => j !== i))}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            {outcomes.length < 8 && (
+              <button
+                className="mt-2 text-sm text-accent underline underline-offset-2"
+                onClick={() => setOutcomes([...outcomes, ""])}
+              >
+                + Add outcome
+              </button>
+            )}
+            <p className="mt-1 text-xs text-muted">
+              Each outcome trades as its own YES/NO leg, seeded at an equal{" "}
+              {legs.length > 0 ? Math.round(100 / Math.max(legs.length, 1)) : 50}% opening price.
+              Leg names up to 32 bytes.
+            </p>
+          </div>
+        )}
 
         <div>
           <label className="text-xs uppercase tracking-wide text-muted">Trading duration</label>
@@ -154,51 +241,57 @@ export default function CreatePage() {
           )}
         </div>
 
-        <div>
-          <label className="text-xs uppercase tracking-wide text-muted">
-            Opening YES probability — <span className="font-mono text-foreground">{fmtPct(seedPct / 100, 0)}</span>
-          </label>
-          <input
-            type="range"
-            min={1}
-            max={99}
-            value={seedPct}
-            onChange={(e) => setSeedPct(Number(e.target.value))}
-            className="mt-2 w-full accent-[#f5b544]"
-          />
-          <div className="flex justify-between text-[11px] text-muted">
-            <span>1% (long shot)</span>
-            <span>50% (coin flip)</span>
-            <span>99% (near certain)</span>
+        {kind === "binary" && (
+          <div>
+            <label className="text-xs uppercase tracking-wide text-muted">
+              Opening YES probability — <span className="font-mono text-foreground">{fmtPct(seedPct / 100, 0)}</span>
+            </label>
+            <input
+              type="range"
+              min={1}
+              max={99}
+              value={seedPct}
+              onChange={(e) => setSeedPct(Number(e.target.value))}
+              className="mt-2 w-full accent-[#f5b544]"
+            />
+            <div className="flex justify-between text-[11px] text-muted">
+              <span>1% (long shot)</span>
+              <span>50% (coin flip)</span>
+              <span>99% (near certain)</span>
+            </div>
           </div>
-        </div>
+        )}
 
         <div>
           <label className="text-xs uppercase tracking-wide text-muted">
-            Seed liquidity (mUSDC)
+            {kind === "binary" ? "Seed liquidity (mUSDC)" : "Liquidity per outcome (mUSDC)"}
           </label>
           <input
             type="number"
             min="0"
             step="any"
-            value={seedUsdc}
-            onChange={(e) => setSeedUsdc(e.target.value)}
+            value={kind === "binary" ? seedUsdc : budgetPerLeg}
+            onChange={(e) =>
+              kind === "binary" ? setSeedUsdc(e.target.value) : setBudgetPerLeg(e.target.value)
+            }
             className="mt-1 w-full rounded-xl border border-line bg-panel-2 px-3 py-2.5 font-mono outline-none focus:border-accent/60"
           />
           <p className="mt-1 text-xs text-muted">
-            Deposited in the same transaction. More liquidity = deeper market, less slippage. You
-            can withdraw later. {w.publicKey && <>Balance: {fmtUsdc(usdcBal)} mUSDC.</>}
+            {kind === "binary"
+              ? "Deposited in the same transaction. More liquidity = deeper market, less slippage. You can withdraw later."
+              : `Deposited into every leg (${legs.length} outcomes → ${fmtUsdc(totalCost)} mUSDC total). You can withdraw per leg later.`}{" "}
+            {w.publicKey && <>Balance: {fmtUsdc(usdcBal)} mUSDC.</>}
           </p>
         </div>
 
         <div className="rounded-xl bg-panel-2 p-3 font-mono text-[13px]">
           <div className="flex justify-between">
             <span className="text-muted">Seed liquidity</span>
-            <span>{fmtUsdc(seedNum)} mUSDC</span>
+            <span>{fmtUsdc(totalCost)} mUSDC</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted">Rent + fees (est.)</span>
-            <span>~0.05 devnet SOL</span>
+            <span>~{kind === "binary" ? "0.05" : (0.05 * (legs.length + 1)).toFixed(2)} devnet SOL</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted">Your creator fee share</span>
@@ -224,11 +317,18 @@ export default function CreatePage() {
         ) : (
           <button
             onClick={create}
-            disabled={!qValid || !durationValid || tx.phase === "sending"}
+            disabled={!qValid || !durationValid || !legsValid || tx.phase === "sending"}
             className="w-full rounded-xl bg-accent px-4 py-3 font-semibold text-black hover:brightness-110 disabled:opacity-50"
           >
-            {tx.phase === "sending" ? "Creating…" : "Create market"}
+            {tx.phase === "sending"
+              ? (progress ?? "Creating…")
+              : kind === "multi"
+                ? `Create ${legs.length}-outcome market`
+                : "Create market"}
           </button>
+        )}
+        {progress && tx.phase === "sending" && (
+          <p className="text-sm text-muted">{progress}</p>
         )}
         <TxStatus tx={tx} />
       </section>

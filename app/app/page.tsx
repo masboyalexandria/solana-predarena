@@ -14,6 +14,7 @@ interface ListResponse {
   markets: MarketDTO[];
   total: number;
   featured: MarketDTO[];
+  stats: { liveCount: number; totalLiquidity: number; totalShares: number; resolvedCount: number };
 }
 
 const TABS: { id: Tab; label: string }[] = [
@@ -24,7 +25,7 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 const SORTS: { id: Sort; label: string }[] = [
-  { id: "activity", label: "Most activity" },
+  { id: "activity", label: "Most shares" },
   { id: "liquidity", label: "Liquidity" },
   { id: "ending", label: "Ending soon" },
   { id: "newest", label: "Newest" },
@@ -70,8 +71,6 @@ export default function HomePage() {
     return () => clearInterval(t);
   }, [load]);
 
-  const totalLiquidity = data?.markets.reduce((s, m) => s + (m.liquidityUsdc ?? 0), 0) ?? 0;
-
   return (
     <div className="space-y-8">
       {/* hero */}
@@ -108,11 +107,15 @@ export default function HomePage() {
           <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 font-mono text-sm">
             <div>
               <dt className="text-[11px] uppercase tracking-wide text-muted">Live markets</dt>
-              <dd className="text-lg">{data ? data.total : "…"}</dd>
+              <dd className="text-lg">{data ? data.stats.liveCount : "…"}</dd>
             </div>
             <div>
-              <dt className="text-[11px] uppercase tracking-wide text-muted">Liquidity shown</dt>
-              <dd className="text-lg">{data ? `${fmtUsdc(totalLiquidity, 0)} USDC` : "…"}</dd>
+              <dt className="text-[11px] uppercase tracking-wide text-muted">Live liquidity</dt>
+              <dd className="text-lg">{data ? `${fmtUsdc(data.stats.totalLiquidity, 0)} USDC` : "…"}</dd>
+            </div>
+            <div>
+              <dt className="text-[11px] uppercase tracking-wide text-muted">Shares outstanding</dt>
+              <dd className="text-lg">{data ? fmtUsdc(data.stats.totalShares, 0) : "…"}</dd>
             </div>
             <div>
               <dt className="text-[11px] uppercase tracking-wide text-muted">Swap fee</dt>

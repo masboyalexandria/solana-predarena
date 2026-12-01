@@ -49,7 +49,13 @@ async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Pr
 
 const DEFAULT_PUBKEY = "11111111111111111111111111111111";
 
-function toDTO(pda: PublicKey, m: MarketAccount, liquidityUsdc: number | null): MarketDTO {
+function toDTO(
+  pda: PublicKey,
+  m: MarketAccount,
+  liquidityUsdc: number | null,
+  shares: number,
+  groupName: string | null = null,
+): MarketDTO {
   const s = marketState(m);
   const status = s.resolved ? "resolved" : s.expired ? "expired" : "live";
   return {
@@ -64,9 +70,10 @@ function toDTO(pda: PublicKey, m: MarketAccount, liquidityUsdc: number | null): 
     status,
     winner: s.winner,
     liquidityUsdc,
-    activity: (m.totalYesDistributed.toNumber() + m.totalNoDistributed.toNumber()) / RAW,
+    shares,
     seedBps: m.initialPriceBps,
     isGroupLeg: m.group.toBase58() !== DEFAULT_PUBKEY,
+    groupName,
     yesMint: m.yesMint.toBase58(),
     noMint: m.noMint.toBase58(),
   };
@@ -91,6 +98,32 @@ async function vaultBalances(pdas: PublicKey[]): Promise<Map<string, number>> {
   return out;
 }
 
+/** YES+NO mint supplies (shares outstanding) for many markets, batched. */
+async function shareSupplies(
+  markets: { publicKey: PublicKey; account: MarketAccount }[],
+): Promise<Map<string, number>> {
+  const conn = getConnection();
+  const out = new Map<string, number>();
+  const mints: PublicKey[] = [];
+  for (const m of markets) mints.push(m.account.yesMint, m.account.noMint);
+  const supplies = new Map<string, number>();
+  for (let i = 0; i < mints.length; i += 100) {
+    const chunk = mints.slice(i, i + 100);
+    const infos = await conn.getMultipleAccountsInfo(chunk, "confirmed");
+    infos.forEach((info, j) => {
+      if (info && info.data.length >= 44) {
+        supplies.set(chunk[j].toBase58(), Number(info.data.readBigUInt64LE(36)) / RAW);
+      }
+    });
+  }
+  for (const m of markets) {
+    const yes = supplies.get(m.account.yesMint.toBase58()) ?? 0;
+    const no = supplies.get(m.account.noMint.toBase58()) ?? 0;
+    out.set(m.publicKey.toBase58(), yes + no);
+  }
+  return out;
+}
+
 interface MarketIndex {
   dtos: MarketDTO[];
   byPda: Map<string, MarketDTO>;
@@ -108,12 +141,40 @@ async function loadMarketIndex(): Promise<MarketIndex> {
     .filter((m) => m.account.endTs.toNumber() > now - 30 * 86400)
     .map((m) => m.publicKey);
   const liq = await vaultBalances(wantLiq);
+  const shareMap = await shareSupplies(
+    musdc.filter((m) => m.account.endTs.toNumber() > now - 30 * 86400),
+  );
+  // Group questions for leg cards (one batched fetch for distinct groups).
+  const groupNames = new Map<string, string>();
+  const groupPdas = [
+    ...new Map(
+      musdc
+        .filter((m) => m.account.group.toBase58() !== DEFAULT_PUBKEY)
+        .map((m) => [m.account.group.toBase58(), m.account.group]),
+    ).values(),
+  ];
+  if (groupPdas.length > 0) {
+    try {
+      const groups = await client.program.account.groupMarket.fetchMultiple(groupPdas);
+      groups.forEach((g, i) => {
+        if (g) groupNames.set(groupPdas[i].toBase58(), decodeName(g.name));
+      });
+    } catch {
+      /* leg cards fall back to bare leg names */
+    }
+  }
   const dtos: MarketDTO[] = [];
   const byPda = new Map<string, MarketDTO>();
   const byMint = new Map<string, { dto: MarketDTO; side: "yes" | "no" }>();
   const accounts = new Map<string, MarketAccount>();
   for (const m of musdc) {
-    const dto = toDTO(m.publicKey, m.account, liq.get(m.publicKey.toBase58()) ?? null);
+    const dto = toDTO(
+      m.publicKey,
+      m.account,
+      liq.get(m.publicKey.toBase58()) ?? null,
+      shareMap.get(m.publicKey.toBase58()) ?? 0,
+      groupNames.get(m.account.group.toBase58()) ?? null,
+    );
     dtos.push(dto);
     byPda.set(dto.pda, dto);
     byMint.set(dto.yesMint, { dto, side: "yes" });
@@ -135,8 +196,20 @@ export async function listMarkets(opts: {
   sort: MarketSort;
   q: string;
   limit: number;
-}): Promise<{ markets: MarketDTO[]; total: number; featured: MarketDTO[] }> {
+}): Promise<{
+  markets: MarketDTO[];
+  total: number;
+  featured: MarketDTO[];
+  stats: { liveCount: number; totalLiquidity: number; totalShares: number; resolvedCount: number };
+}> {
   const idx = await getMarketIndex();
+  const liveAll = idx.dtos.filter((r) => r.status === "live");
+  const stats = {
+    liveCount: liveAll.length,
+    totalLiquidity: liveAll.reduce((s, r) => s + (r.liquidityUsdc ?? 0), 0),
+    totalShares: liveAll.reduce((s, r) => s + r.shares, 0),
+    resolvedCount: idx.dtos.filter((r) => r.status === "resolved").length,
+  };
   let rows = idx.dtos;
   if (opts.tab === "live") rows = rows.filter((r) => r.status === "live");
   else if (opts.tab === "ending")
@@ -155,13 +228,13 @@ export async function listMarkets(opts: {
       case "newest":
         return b.startTs - a.startTs;
       default:
-        return b.activity - a.activity;
+        return b.shares - a.shares;
     }
   });
   const featured = idx.dtos
     .filter((r) => r.featured && r.status === "live")
     .sort((a, b) => a.secondsLeft - b.secondsLeft);
-  return { markets: sorted.slice(0, opts.limit), total: sorted.length, featured };
+  return { markets: sorted.slice(0, opts.limit), total: sorted.length, featured, stats };
 }
 
 /** Reconstruct executed trade prices from the market's recent transactions. */
@@ -235,13 +308,26 @@ export async function getMarketDetail(pda: string): Promise<MarketDetailDTO | nu
     const acc = await client.fetchMarket(new PublicKey(pda));
     if (!acc || !acc.collateralMint.equals(USDC_MINT)) return null;
     const liq = await vaultBalances([new PublicKey(pda)]);
-    const fresh = toDTO(new PublicKey(pda), acc, liq.get(pda) ?? null);
-    return buildDetail(fresh);
+    const shareMap = await shareSupplies([{ publicKey: new PublicKey(pda), account: acc }]);
+    let groupName: string | null = null;
+    if (acc.group.toBase58() !== DEFAULT_PUBKEY) {
+      const g = await client.fetchGroup(acc.group).catch(() => null);
+      if (g) groupName = decodeName(g.name);
+    }
+    const fresh = toDTO(
+      new PublicKey(pda),
+      acc,
+      liq.get(pda) ?? null,
+      shareMap.get(pda) ?? 0,
+      groupName,
+    );
+    return buildDetail(fresh, acc);
   }
-  return buildDetail(dto);
+  const acc = idx.accounts.get(pda);
+  return buildDetail(dto, acc);
 }
 
-async function buildDetail(dto: MarketDTO): Promise<MarketDetailDTO> {
+async function buildDetail(dto: MarketDTO, acc?: MarketAccount): Promise<MarketDetailDTO> {
   const trades = await cached(`trades:${dto.pda}`, 45_000, () =>
     loadTrades(dto).catch(() => [] as TradePoint[]),
   );
@@ -251,7 +337,45 @@ async function buildDetail(dto: MarketDTO): Promise<MarketDetailDTO> {
     ...trades.map((t) => ({ ts: t.ts, price: t.price })),
     { ts: Math.floor(Date.now() / 1000), price: dto.price },
   ].sort((a, b) => a.ts - b.ts);
-  return { ...dto, trades: [...trades].reverse(), history };
+  const raw = acc
+    ? {
+        endTs: acc.endTs.toString(),
+        lZero: acc.lZero.toString(),
+        reserveYes: acc.reserveYes.toString(),
+        reserveNo: acc.reserveNo.toString(),
+        lastAccrualTs: acc.lastAccrualTs.toString(),
+      }
+    : { endTs: String(dto.endTs), lZero: "0", reserveYes: "0", reserveNo: "0", lastAccrualTs: String(dto.startTs) };
+
+  let group: MarketDetailDTO["group"] = null;
+  if (acc && acc.group.toBase58() !== DEFAULT_PUBKEY) {
+    group = await cached(`group:${acc.group.toBase58()}`, 20_000, async () => {
+      const client = getReadClient();
+      const g = await client.fetchGroup(acc.group);
+      if (!g) return null;
+      const idx = await getMarketIndex();
+      const legs = g.legs
+        .slice(0, g.legCount)
+        .map((legPk) => idx.byPda.get(legPk.toBase58()))
+        .filter((l): l is MarketDTO => !!l)
+        .map((l) => ({
+          pda: l.pda,
+          name: l.name,
+          price: l.price,
+          status: l.status,
+          winner: l.winner,
+        }));
+      return {
+        pda: acc.group.toBase58(),
+        name: decodeName(g.name),
+        authority: g.authority.toBase58(),
+        resolved: g.resolved,
+        winningLeg: g.resolved && g.winningLeg !== 0xff ? g.winningLeg : null,
+        legs,
+      };
+    }).catch(() => null);
+  }
+  return { ...dto, trades: [...trades].reverse(), history, raw, group };
 }
 
 export async function getPortfolio(owner: string): Promise<PositionDTO[]> {

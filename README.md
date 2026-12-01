@@ -1,100 +1,153 @@
-# PredArena — Prediction Markets on Solana
+# PredArena — Prediction Markets on Solana (pm-AMM)
 
-Hackathon entry (planned) for **Solana Perps and Prediction Markets**
-— https://hackathons.solana.com/hackathons/perps-and-prediction-markets
+**Trade YES/NO on anything. One tap in.**
 
-> Status (29 Nov 2026, pre-build window): **research + scaffolding only**.
-> Build window is 1–5 Dec 2026. No submission product code has been written
-> yet, and nothing has been submitted.
+PredArena is a prediction-market arena built on the **pm-AMM** — the on-chain
+automated market maker for outcome tokens by PREDICT. Every price in the app
+is the AMM's live implied probability; every trade, liquidity deposit,
+resolution and payout settles on-chain through the pm-AMM program. It is not
+a generic DEX with a YES/NO skin: the pm-AMM's Gaussian pricing curve, its
+time-decaying liquidity, its YES+NO pair redemption and its multi-outcome
+groups are the product.
 
-## The hackathon (verified from the official page, fetched 28 Nov 2026)
+Built for the Solana **Perps and Prediction Markets** hackathon
+(main track + PREDICT bounty). Runs on **Solana devnet** with mock USDC
+(mUSDC) — test funds only, nothing of real value moves.
 
-- Organiser: Solana Foundation.
-- Prize pool: **$101,000** — main track **$100,000** (1st $50,000 / 2nd $30,000 /
-  3rd $20,000) + **$1,000** PREDICT bounty.
-- The PREDICT bounty is a **$1,000 investment in the winning project, not a
-  grant**, plus support to raise up to $25,000 on Backable. It is awarded for
-  the best use of the **$PREDICT pm-AMM** (an automated market maker for
-  outcome tokens on Solana) as a core part of the product — not a side feature
-  or a mock. Eligibility per the official page: working code with a public
-  repo and a short demo.
-- Registered at time of check: **911**, submissions: **0**.
-- Build: **1–5 Dec 2026**, online. Deadline: **5 Dec 2026 21:00 UTC**
-  (Sat 6 Dec 2026 05:00 WITA).
-- Free OrbitFlare Developer-plan RPC for one week is offered to participants
-  (claim once the hackathon starts; no card required per the official page).
+## Try it in 10 seconds
 
-## What is NOT yet verified (honest status)
+1. Open the app → **Connect wallet** → **Create burner wallet + get test funds**
+   (one tap: generates a devnet keypair in your browser, claims 1,000 mUSDC
+   from the pm-AMM faucet, and tops up gas).
+2. Pick a market → buy YES or NO. The quote shows the exact fee, average
+   price, minimum received and payout if you win — before you sign.
+3. **Create** your own market (binary or multi-outcome), seed its price and
+   liquidity, trade it, resolve it when it ends, and claim.
 
-The fetched official page text contained **no full rules document** — no
-link to terms/rules was present in the page text, and a text search for
-"rule" on the page returned nothing. Therefore, from the official page
-alone, these are **unverified**:
+Phantom (devnet) is also supported if you prefer your own wallet.
 
-- (a) Eligibility: no country list, team-size rule, age rule, or KYC
-  requirement appears on the fetched page. A secondary aggregator
-  (opengrants.io guide) describes the hub as "open to everyone, register
-  with a wallet or Google sign-in, no country or KYC limits listed" — that
-  is **not** an official source and must be re-checked against the live
-  rules/registration flow before submitting.
-- (b) Payout currency + method: the official page states prize amounts in
-  dollars only. It does not state USDC vs SOL vs fiat, nor the payout
-  channel. Secondary source claims main-track winners are contacted by the
-  Solana Foundation for payout and sponsor bounties are paid in USDC from
-  on-chain escrow — again **secondary only, not verified**.
-- (c) Main-track submission format: the official page states for the
-  PREDICT bounty "working code with a public repo and a short demo". No
-  separate main-track submission checklist (repo / deployed URL / video
-  length) was visible in the fetched page text.
-- (d) Build-window restriction: no rule was found that forbids research or
-  scaffolding before 1 Dec, and none was found that explicitly allows
-  pre-window product code either. Precaution taken: **only research +
-  scaffolding before 1 Dec**; all submission product code is written
-  inside the 1–5 Dec window.
+## What works (all verified on devnet with real transactions)
 
-Action required before submitting: open the live hackathon hub in a
-browser, read the full rules/terms and the submission form, and confirm
-(a)–(c). Do not assume KYC-free payout.
+- **Market browser** — every live mUSDC market on the pm-AMM program
+  (~2,100 markets indexed), search, sort by shares/liquidity/ending/newest,
+  tabs for Live / Ending <24h / Resolved / All, plus a Featured rail of
+  PredArena-seeded demo markets.
+- **Market pages** — live YES probability (pm-AMM spot price), YES/NO price
+  per share, price chart reconstructed from on-chain trade history, vault
+  liquidity, shares outstanding, recent trades (parsed from chain), creator
+  and mint addresses with explorer links.
+- **Trading** — buy/sell YES and NO with exact fee-inclusive quotes computed
+  by the official pm-AMM math (the 2% swap fee is shown on every quote,
+  with 50% going to the market creator), adjustable slippage, max-buy /
+  max-sell shortcuts.
+- **Liquidity** — add/remove LP liquidity per market, see your LP position.
+- **Pair redemption** — burn YES+NO pairs for 1 USDC each, any time before
+  resolution.
+- **Market creation** — binary markets with a seeded opening probability and
+  seed liquidity in one transaction; **multi-outcome markets** (2–8 outcomes,
+  each its own tradable leg) via pm-AMM groups.
+- **Resolution & claims** — creators resolve binary markets and multi-outcome
+  groups from the UI; winners claim 1 USDC per winning share; the portfolio
+  page aggregates positions and claimable payouts across all markets.
+- **Burner-first UX** — in-browser devnet wallet (localStorage), one-click
+  faucet + gas top-up, Phantom support, mobile-responsive, no sign-up.
 
-## Product idea: PredArena
+End-to-end lifecycle evidence (create → trade → sell → redeem → resolve →
+claim, and the multi-outcome equivalent) is logged with transaction
+signatures in [`SETUP-LOG.md`](./SETUP-LOG.md).
 
-A simple, end-to-end prediction-market web app on Solana, with the
-$PREDICT pm-AMM as its core pricing engine:
+## How the pm-AMM is the core
 
-- Users open a market (YES/NO question), trade YES/NO outcome tokens, see
-  live prices, and claim winnings after resolution.
-- Devnet-first (test funds only, no real money), so anyone — including the
-  judges — can try it in one tap with no wallet setup friction.
-- Why this idea: it is the simplest product that is genuinely usable
-  end-to-end in 5 days, it targets **both** the main track and the PREDICT
-  bounty (pm-AMM as core, not a mock), and it does not require writing a
-  custom on-chain AMM program from scratch.
-- Why not perps: a perps product (leverage, liquidation, oracle prices)
-  is materially harder to make safe and demoable in 5 days, and a
-  half-working perps demo scores worse than a fully working prediction
-  market.
+- **Pricing**: quotes come from the pm-AMM's own math (Gaussian CDF price
+  curve with liquidity that decays as `L(t) = L₀·√(T−t)`), reproduced
+  exactly in `app/src/lib/pm-amm-helpers.ts` from the SDK's reference
+  helpers and cross-checked against on-chain fills (quote accuracy within
+  0.004% on test trades).
+- **Everything settles on-chain** through `@pm-amm/sdk` (pinned `0.2.0`):
+  `createMarket`, `swap`, `addLiquidity`, `removeLiquidity`, `redeemPair`,
+  `resolveMarket`, `claimWinnings`, `flows.createGroup`, `flows.resolveGroup`.
+- **Prices are probabilities**: a YES share costs the AMM's implied
+  probability and pays exactly 1 USDC if YES wins. YES+NO always redeems
+  1:1, which anchors the pair price.
+- **Fees are explicit**: the program's 2% swap fee (half to LPs/protocol
+  side, half to the market creator) is itemised on every quote — never
+  hidden in the price.
 
-See `PLAN.md` for the architecture and the day-by-day build plan.
+## Architecture
 
-## Repo layout (scaffolding)
-
-```text
-solana-perps/
-  README.md   — this file
-  PLAN.md     — architecture + build plan 1–5 Dec + submission checklist
-  app/        — (to be created in the build window) web frontend
-  docs/       — (to be created in the build window) notes, demo script
 ```
+app/                      Next.js 16 (App Router) + React 19 + Tailwind 4
+  app/                    pages: / (browser), /market/[pda], /create,
+                          /portfolio, /how
+  app/api/                server data layer (see below)
+  src/lib/server.ts       cached on-chain index: all mUSDC markets, vault
+                          liquidity, share supplies, group questions,
+                          trade-history reconstruction from parsed txs
+  src/lib/wallet.tsx      burner + Phantom wallet, HTTP-polling tx
+                          confirmation, faucet + gas-drip client
+  src/lib/pm-amm-helpers.ts  exact quote math (official helpers)
+scripts/                  devnet E2E tests + market seeding (Node, CJS)
+```
+
+The browser never reads market data from RPC directly. A server-side data
+layer caches the market index (15s), batches account reads, and rebuilds
+trade history from `getSignaturesForAddress` + parsed transactions — so
+pages stay fast even though the public devnet RPC is rate-limited, and
+quotes are computed locally from server-supplied raw market state.
+
+Program: `GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y` ·
+Collateral (devnet mUSDC): `3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ`
 
 ## Run locally
 
-To be filled in during the build window (1 Dec), once the dependency list
-and devnet configuration have been re-verified from clean sources.
-Do not install or configure anything from unverified third-party
-builder-kit pages before then.
+```bash
+cd app
+pnpm install
+pnpm dev            # http://localhost:3000
+# or production:
+pnpm build && pnpm start
+```
 
-## Rules for this project
+Optional environment (see `app/.env.example`):
 
-- No spending, no KYC / identity verification, no real-money transactions.
-- Devnet only for the demo; never use a mainnet wallet or seed phrase.
-- Nothing is submitted without Mas's approval.
+- `PREDARENA_BUILDER_SECRET` — devnet keypair (JSON array or base58) used
+  only to drip 0.02 devnet SOL of gas to fresh burner wallets when the
+  official faucet skips SOL. Without it, gas drip is disabled and the
+  faucet's own SOL (when granted) is used.
+- `NEXT_PUBLIC_SOLANA_RPC_URL` — defaults to the public devnet RPC.
+
+## Deploy (Vercel)
+
+```bash
+cd app
+vercel deploy --prod
+# set PREDARENA_BUILDER_SECRET in the Vercel project env (devnet key only)
+```
+
+Or import the GitHub repo in Vercel with root directory `app/`.
+Serverless note: in-memory caches are per-instance — acceptable at demo scale.
+
+## Devnet test scripts
+
+```bash
+NODE_PATH=$PWD/app/node_modules node scripts/e2e-test.cjs     # full binary lifecycle
+NODE_PATH=$PWD/app/node_modules node scripts/group-e2e.cjs    # multi-outcome lifecycle
+NODE_PATH=$PWD/app/node_modules node scripts/judge-sim.cjs    # fresh burner → faucet → trade
+NODE_PATH=$PWD/app/node_modules node scripts/seed-markets.cjs # featured demo markets
+```
+
+## Honest limitations
+
+- Devnet + mock USDC only; resolution is manual by the market creator
+  (the pm-AMM has no oracle) — the UI says so wherever it matters.
+- Price history is reconstructed from recent on-chain transactions
+  (seed price + executed trades), not an archive-node feed.
+- The burner wallet lives in browser localStorage — fine for test funds,
+  not a custody product.
+- LP positions are shown per market (no cross-market LP aggregation yet).
+
+## Demo
+
+See [`docs/demo-script.md`](./docs/demo-script.md) — a ≤3-minute silent
+walkthrough: burner in one tap → trade → create a 10-minute market →
+resolve → claim.
