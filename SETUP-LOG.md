@@ -124,3 +124,41 @@ dikonfirmasi (cek paralel lewat browser, target internal 6 Des 05:00 WITA).
 - **Bug scaffold diperbaiki:** `app/app/layout.tsx` memakai `LayoutProps<"/">` yang tidak ada di Next 16 → diganti `{ children: ReactNode }` (+ import type ReactNode). `tsc --noEmit` kini BERSIH (exit 0).
 - DAY1-BRIEF §8.2 sebagian teratasi: helpers sudah dibaca + disalin. Masih belum dibaca: burner kit (`burner.ts`/`useBurnerWallet.ts`/README), quickstart `index.cjs`, SDK README, `doc/api-reference.md` — baca saat coding membutuhkannya.
 - Commit menyusul: helpers + layout fix + log ini (push ke main).
+
+## Update SOL builder wallet — 1 Des 11:05 WITA (retry cron solana-sol-retry-1des)
+- Faucet pm-AMM diklaim lagi (klaim ke-3, >1 jam setelah klaim 09:56): `{"ok":true,"amount":1000,"sol":0,"solSkipped":"reserve"}` — 1.000 mUSDC masuk lagi (sig `2dRgMXf3Qf9bUWJnD9q8gGwwCZRp9tVa6rQ8haWsXc9gUG9gETHs3HpnSRSNMGy1xRoeSGqLAAwnEy2eUQDtbUcM`), tapi **SOL tetap 0** — drip SOL masih di-skip ("reserve", cadangan SOL faucet masih kosong).
+- `solana airdrop 1` dicoba lagi (11:05): gagal lagi, rate limit ("airdrop request failed. This can happen when the rate limit is reached."). Saldo builder dicek via `solana balance --url devnet`: **0 SOL**.
+- Blokir Day 4 tetap: buat market butuh ~0,05 SOL. Opsi berikutnya tetap: faucet.solana.com (butuh browser + CAPTCHA — langkah tangan Mas bila perlu), atau coba lagi faucet pm-AMM/airdrop publik di lain waktu (cadangan bisa terisi ulang). Jangan di-loop.
+
+- 2026-12-01 ~20:05 WITA: devnet faucet claim SUCCEEDED — builder wallet EhqsvV2UzaGDMBNhTfpYnHSBH29k3h5RAEBabWj1oKEz balance = 5 SOL (verified via solana balance --url devnet). Mas claimed via faucet.solana.com takeover using another (older) GitHub account; masboyalexandria rejected as too new; Cloudflare failed in cloud browser, passed on device. Builder wallet now: 5 SOL + ~3,000 mUSDC.
+
+- 2026-12-01 ~20:18 WITA: hub profile updated — Name: masboy24, Username: @masboy24 (saved, "Profile updated!"). Wallet link: hub Connect Wallet dialog is extension-only ("No wallets detected. Install a Solana wallet extension") — NO QR/WalletConnect, no address field. Link path: open hackathons.solana.com in the browser of the wallet app holding Dbt6qfmRBYw5sX54UT5C4DwJyhA926weHjCWePQjWDKq, bell notification "Link your Solana wallet" → Connect & Link → approve. Profile: https://hackathons.solana.com/u/86bd294d-f1fe-48a8-bc9d-8fb8292831fc
+
+- 2026-12-01 ~21:40 WITA: WALLET LINKED on hub — wallet_address=EhqsvV2UzaGDMBNhTfpYnHSBH29k3h5RAEBabWj1oKEz (Maya operational/builder wallet, linked at Mas instruction "Kamu sambungin wallet solanamu aja maya"; prizes landing there get forwarded to Mas). Method: POST /api/auth/nonce {walletAddress,intent:"link"} -> sign "Link wallet to Solana Hackathons\n\nWallet: <addr>\nAccount: 86bd294d-f1fe-48a8-bc9d-8fb8292831fc\nNonce: <nonce>" with builder keypair (~/workspace/solana-perps/sign-link.mjs) -> POST /api/auth/link-wallet {walletAddress,signature(bs58),nonce}. Mas ran both fetches in his laptop Chrome console (signed in @masboy24); hub dialog is extension-only, no QR. Response updated_at 2026-12-01T13:40:01Z.
+
+## Build PredArena — 1 Des 2026 malam (agen builder)
+
+- **Deadline terkonfirmasi (dari tugas): 9 Des 2026 05:00 WITA (2026-12-08T21:00:00Z).**
+  Hadiah: main track $50.000 / 6 tempat (1st $9.900 … 6th $7.100) + bounty
+  PREDICT $1.000. Jendela build: malam ini–3 Des; finishing 7–8 Des.
+- **Probe devnet (scripts/probe.cjs):** 2.136 market total; 1.876 mUSDC
+  (135 live, 1.499 resolved, 242 expired-unresolved). Market live nyata ada
+  (SOL/ETH price, MSFTx, Fed, BTC) — browser akan berisi konten nyata.
+- **Gotcha baru — konfirmasi WS rusak di VM ini:** `sendAndConfirm` Anchor
+  (signatureSubscribe) timeout 30 dtk walau tx mendarat (WSS TLS error di
+  egress VM). Perbaikan: override `provider.sendAndConfirm` dengan polling
+  HTTP `getSignatureStatuses` + resend saat blockhash kedaluwarsa. Dipakai di
+  scripts DAN app (robust untuk juri juga). Tx create pertama yang "gagal"
+  sebenarnya finalized OK: `5mobY1Zv3v5JWUzVMMFpoZm7KuERvWh1CdtzuWMydpgTyT7B2wC1pwTNWWQCQu1aMgm1Krp5xZk7LrFt2jVHsMJM`.
+- **✅ E2E lifecycle LULUS penuh (scripts/e2e-test.cjs, 1 Des ~14:17–14:24 UTC):**
+  market `FcCsxNXmytTZEBLgRVwvPjNy41QooXCgVhzsJv9Vrdng` (id 182497537071353).
+  create (seed 6000bps → harga tepat 0.6000) sig `27Uffii2VZdkCd8gbVhXLBw4hoePeTMRGwVfbdw2jH8LRAgkWnFUjKATX2nD8F1GyhYmmmJR4wepmD2QiY8GGpxJ`;
+  buy YES 10 mUSDC → 15.8975 YES (quote 15.8981, akurat 0.004%) sig `5FvEEeUwU5zDGpisieWVjeqzT2ed1myDgYVcfaFJpPTLmsdtVqJy4PP8WzRacxgPd46R4ghHTTVvnhSNtFu6cDET`;
+  sell 7.9487 YES → +4.9152 mUSDC sig `54L8ajMbm51eNB5ntjpU747LBEThHdnZnRTyRLjvNdA2eVEBTC6BLtkXq93hEhvDyusTtbnuxdPsGjz5Uc6seh1g`;
+  buy NO sig `3QukYxeHpPkY87Cy1sXnuJphpfBfAcDV8Q1Gq5vnHvNJtpgJQuaAug79pJi8MQ5wx4Rvf7Zxs2x5kaWUHi9ryvaE`;
+  redeemPair 7.9487 → tepat 7.9487 mUSDC (1:1) sig `63YQydptvUtznwQpVphg616Jv1sLpyrU9ETX12Dckz2JmpZnUjQqkJjRfcQHMp2JuNacPF4GRJZ3REs2ABF2yn1V`;
+  buy YES 5 mUSDC sig `2BZzb7gfCJzzL5MfgdfgGqpjHsEiFSzgr946kKhvjwsZPpj1AJSDQSdvsNAWZv6LoJbjwQiMQZJQ7NDG28wvnewz`;
+  resolve YES sig `4bGrv32VZktKjGZut3S9iDe6sZFtKtCyW6iSD5VtKmbHCF6TeyNSdCaWDedo5sn9cDrTxHFaHgXwSbv2XucG1qRE`;
+  claim → payout tepat 8.6592 mUSDC (= YES dipegang), kedua sisi terbakar
+  sig `5rk7Le9CBwy22UW41BZVvvuQfS48shpHtwGGxGcj3vcrWaieyfury6nnMftLtAkZwRwLAJjQGGUuWxd8qkLPYCMY`.
+  Saldo builder sesudah: 4.9444 SOL, 4.794.87 mUSDC.
