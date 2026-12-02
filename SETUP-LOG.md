@@ -238,3 +238,49 @@ dikonfirmasi (cek paralel lewat browser, target internal 6 Des 05:00 WITA).
 - **Paket submit:** `SUBMIT-PACKAGE.md` (field form siap salin, deskripsi,
   kontak juri, checklist 7–8 Des: deploy Vercel → upload YouTube unlisted
   oleh Mas → submit hub sebelum 9 Des 05:00 WITA).
+
+## 2 Dec 2026 — penguatan pra-submit (malam)
+
+- **Celah ditemukan:** Featured v1 kedaluwarsa 5–15 Des — juri yang
+  membuka app setelah deadline 9 Des akan melihat hampir semua Featured
+  mati. **Perbaikan:** seed Featured v2 berdurasi 18–22 hari (hidup
+  sampai 20–24 Des): SOL>$120 `HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y`,
+  BTC>$130k `7MHTreDCKWSUKFZh3c6VrPW4GhJU3gKasDCcsCBkgCZn`
+  (create `1tJyN7As8sZ6Wi96yNPNsGwnBtxWMwMAL5riXsQaPUxU9LcxhoUtkuWk2oWczSEXVMYrZpQYmt62o6oHTKgLcz7`,
+  trade `4t9sJsT1yNaQarTbkTATe3CNKhsWNt2YbL3vYqMHyks5b3HLEybNVmg9vCtf7w1dVXTik4N5NzLvu3YCq3CtkpU5`),
+  ETH vs SOL `Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw`
+  (create `64LUQgXUYrapjap9CNWBNBE3HMYcQJ6MaUup13He6BK6hf52hSvTFb7HB5mYgzioxAxk22QbEtWHDuX9wt9Nnm4F`,
+  trade `5de1r12NZiWzGpscpqeNi3QPNFarT3aWtjrGLB6jgpo36CuXTaUJaS33od5pfeBN8wL6YHufvzV2ncxBSHpYGXxm`),
+  BTC dominance `DAiEepoPFTcGk5ADzvtRqrxbsLTzVaj74wLJLzV6Vif8`
+  (create `5BGFbacWXtLpCtieyVxveLLBSMxMEuQxTL6avZjPE2c5Ewfi3TP3K6AP5xT3vAj9QZvpZ3ZVWC9K8EaJ3e36FUvu`,
+  trade `29teRKYdMepAhNGAwoRHwQ9qLyu79Cjqunkg9TfB4dUuBbRnnbJs96dwg3pQMGJSLDVE8SQFbwwGi5pfym8ysxjU`),
+  grup "Which asset performs best through Dec 25?"
+  `9nNCnQ3iaQ2E6hxoMwbGsv3wnbnmzkHHJLwJbiLxQqZn` (legs
+  `A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9`,
+  `AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3`,
+  `BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK`,
+  `3oyiEwgv6qE8PUCcyV34B5ansX8THjs2vydfxh35wtdR`). Skrip:
+  `scripts/seed-markets-v2.cjs`, `scripts/seed-group-v2.cjs`.
+  Featured = market live ber-authority builder, jadi v1 otomatis
+  keluar dari rail saat kedaluwarsa — tanpa perubahan kode.
+- **Judge sim diulang 2 Dec — LULUS:** burner
+  `2TtA8xhQD3AwguFTLdnuRMtXVbzaAeKANA9DXAw3rGQb`; faucet 1.000 mUSDC
+  tx `3NK6mX2KDQhWP9RRKgHgCQTcHBaGz8fm7JpqMpva6JYvhQpdcLY2ck8yfkBN8qPysiP7Xdsd75Z5MXeBPYj3PLu9`
+  (SOL faucet resmi skip "reserve" — drip builder menutupnya) tx
+  `4eoyqBVjtswKCemhjX5e647FqmmAXwyFgd5e6Q3XFH5bAhshzLaNwkNrWU2gASPJebMm2mvE8ZqjFv7wCSzv6iWx`;
+  buy YES 10 mUSDC terisi persis di quote (19,5956 YES) tx
+  `5oB2sy2mvYWsmDjZcRXrKASbPYD4Uyhikd9rVLrnd6GHKaRHA5MycNYL7M35w9Fu5Pb1EiVmocY6QcvmjF7AzRNs`.
+- **Build + rute:** `pnpm build` bersih; server produksi lokal port
+  3100: /, /create, /portfolio, /how, /market/<pda>, /api/markets
+  semua 200; Featured 16 entri live dari devnet.
+- **Saldo builder sesudah seed v2:** 4,05 SOL devnet (≈67 drip juri),
+  2.450 mUSDC. Airdrop devnet dicoba 2 Dec — rate-limited; saldo
+  cukup untuk penilaian.
+- **Kesiapan Vercel:** env hanya `PREDARENA_BUILDER_SECRET`
+  (wajib di prod) + `NEXT_PUBLIC_SOLANA_RPC_URL` opsional; kelima
+  route API diberi `maxDuration = 60` agar cold start serverless
+  tidak timeout saat membangun indeks market. Langkah deploy persis
+  ada di `SUBMIT-PACKAGE.md` bagian "Deploy 7 Des". Deploy TIDAK
+  dijalankan malam ini (jadwal 7 Des).
+- **Dokumen diperbaiki:** README + `.env.example` angka drip basi
+  0,02 → 0,06 SOL; README mencatat Featured v2 + judge sim 2 Dec.

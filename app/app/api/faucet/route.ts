@@ -11,6 +11,11 @@ import {
 import { BUILDER_PUBKEY, FAUCET_URL, RPC_URL } from "@/src/lib/constants";
 import { getBalances } from "@/src/lib/server";
 
+// Devnet reads can take >10s on a cold serverless instance (full market
+// index build); allow up to 60s so first judge requests never time out.
+export const maxDuration = 60;
+
+
 
 // ---- devnet gas drip -------------------------------------------------------
 // Burner wallets need a little devnet SOL for fees + ATA rent. The official

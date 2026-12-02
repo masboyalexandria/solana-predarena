@@ -66,19 +66,52 @@ with seeded live markets and a judge path that reaches a real trade in
 under a minute. The $1,000 PREDICT bounty is an investment; PredArena is
 built to keep running as a live devnet arena after judging.
 
+## Deploy 7 Des (exact steps — prepared & verified 2 Dec)
+
+Preconditions already verified 2 Dec 2026: `pnpm build` clean (Next
+16.4.6), production server smoke-checked locally (/, /create,
+/portfolio, /how, /market/<pda>, /api/markets all 200; 16 Featured
+entries live, newest batch through 24 Dec), judge simulation re-run
+green (fresh burner → faucet 1,000 mUSDC → 0.06 SOL drip → buy filled
+exactly at quote → portfolio verified). API routes carry
+`maxDuration = 60` so cold serverless starts cannot time out the
+first judge request. Builder wallet at prep time: 4.05 devnet SOL
+(~67 burner drips), 2,450 mUSDC.
+
+1. Toolchain (VM may have restarted): `npm install -g pnpm@12.23.0`
+   and `npm install -g vercel` if missing. `cd ~/workspace/solana-perps/app`.
+2. `pnpm install && pnpm build` — must succeed before deploying.
+3. `vercel deploy --prod` (first run: link/create project
+   `predarena`; root directory is `app/` — run from inside `app/`).
+   **If Vercel asks for account login/verification, Mas signs in once
+   (GitHub/Google) in his browser; Maya continues after.**
+   Alternative: import the GitHub repo in the Vercel dashboard with
+   root directory `app/`.
+4. In the Vercel project → Settings → Environment Variables, set
+   `PREDARENA_BUILDER_SECRET` = the JSON array from
+   `~/.config/solana/predarena-devnet.json` (devnet key only;
+   Production environment). `NEXT_PUBLIC_SOLANA_RPC_URL` optional —
+   leave unset (public devnet RPC) unless a dedicated endpoint is
+   available. Redeploy after setting env (`vercel deploy --prod`).
+5. Smoke-check the production URL:
+   - `/` loads and the Featured rail shows live markets ending
+     20–24 Dec (not expired ones).
+   - `/api/markets` returns 200 JSON with `featured` non-empty.
+   - Create a burner in the UI → faucet grants 1,000 mUSDC and the
+     0.06 SOL drip lands (proves the env secret works in prod).
+   - One small YES buy on a Featured market fills; portfolio shows it.
+   - If the burner SOL drip fails, check the env var is set for
+     Production and redeploy — do not ship without a working drip.
+6. Paste the production URL into "Live demo URL" above + README
+   "Live demo" line; commit + push; confirm the deployed build
+   matches `main` (`git status` clean).
+7. Builder SOL check before submitting: needs ≥0.5 SOL for judging
+   drips (4.05 SOL at prep). Top up via the pm-AMM builder faucet
+   (Mas's older GitHub) only if it ever drops below that.
+
 ## Remaining steps for 7–8 Dec (in order)
 
-1. **Deploy to Vercel** (Maya, ~15 min):
-   - `cd ~/workspace/solana-perps/app && vercel deploy --prod`
-     (or import the GitHub repo in Vercel, root directory `app/`).
-   - Set env `PREDARENA_BUILDER_SECRET` = the devnet builder keypair
-     (JSON array from `~/.config/solana/predarena-devnet.json`) in the
-     Vercel project — needed for the burner gas drip. **If Vercel asks
-     for account login/verification, Mas signs in once (GitHub/Google)
-     in his browser and Maya continues.**
-   - Smoke-check the deployed URL: home loads Featured markets, burner
-     + faucet works, one small trade lands.
-   - Paste the URL into this file + README "Live demo" line; push.
+1. **Deploy to Vercel** — follow "Deploy 7 Des" above (~15 min).
 2. ~~Upload the demo video~~ — DONE 2 Dec by Maya: https://youtu.be/cp08LQMz4Oo (Unlisted,
    verified in Studio).
 3. **Final repo pass** (Maya): README live-demo + video links, confirm
@@ -96,8 +129,26 @@ built to keep running as a live devnet arena after judging.
   lifecycle, judge sim, group E2E, seeded market PDAs).
 - `scripts/e2e-test.cjs`, `scripts/group-e2e.cjs`, `scripts/judge-sim.cjs`
   — reproducible devnet tests.
-- Featured markets (devnet): SOL>$100 `EiDY19GUbML8geGuM6SFwZExqQLCkLEqeJvpNcrGaz7F`,
+- Featured markets v1 (devnet, expire 5–15 Dec): SOL>$100 `EiDY19GUbML8geGuM6SFwZExqQLCkLEqeJvpNcrGaz7F`,
   BTC>$120k `D5foWUXr9qoD3X3KKupJzehuMWj65DKkDn8vyi6yVaHb`,
   ETH vs SOL `ByLnoRXGouxZSzyymbzxySUujhvmLFay9ee4e5feVaeP`,
   Fed cut `4agFD9gMMkMZQxnJQZY5LSf5wyzgQgisG3Eanj1J4Qeq`,
-  group "Which asset performs best…" legs SOL/ETH/BTC/HYPE.
+  group "Which asset performs best…next 7 days" legs SOL/ETH/BTC/HYPE.
+- Featured markets v2 (seeded 2 Dec, live through judging):
+  SOL>$120 `HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y` (ends 24 Dec), BTC>$130k
+  `7MHTreDCKWSUKFZh3c6VrPW4GhJU3gKasDCcsCBkgCZn` (24 Dec),
+  ETH vs SOL `Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw` (20 Dec),
+  BTC dominance `DAiEepoPFTcGk5ADzvtRqrxbsLTzVaj74wLJLzV6Vif8` (20 Dec),
+  group "Which asset performs best through Dec 25?"
+  `9nNCnQ3iaQ2E6hxoMwbGsv3wnbnmzkHHJLwJbiLxQqZn` (legs
+  `A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9`,
+  `AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3`,
+  `BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK`,
+  `3oyiEwgv6qE8PUCcyV34B5ansX8THjs2vydfxh35wtdR`).
+  Create/trade signatures are in the 2 Dec entry of `SETUP-LOG.md`.
+- Judge simulation re-run 2 Dec 2026: burner
+  `2TtA8xhQD3AwguFTLdnuRMtXVbzaAeKANA9DXAw3rGQb`, faucet tx
+  `3NK6mX2KDQhWP9RRKgHgCQTcHBaGz8fm7JpqMpva6JYvhQpdcLY2ck8yfkBN8qPysiP7Xdsd75Z5MXeBPYj3PLu9`,
+  drip tx `4eoyqBVjtswKCemhjX5e647FqmmAXwyFgd5e6Q3XFH5bAhshzLaNwkNrWU2gASPJebMm2mvE8ZqjFv7wCSzv6iWx`,
+  buy tx `5oB2sy2mvYWsmDjZcRXrKASbPYD4Uyhikd9rVLrnd6GHKaRHA5MycNYL7M35w9Fu5Pb1EiVmocY6QcvmjF7AzRNs`
+  (filled exactly at quote).

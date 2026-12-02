@@ -54,7 +54,12 @@ Phantom (devnet) is also supported if you prefer your own wallet.
 
 End-to-end lifecycle evidence (create → trade → sell → redeem → resolve →
 claim, and the multi-outcome equivalent) is logged with transaction
-signatures in [`SETUP-LOG.md`](./SETUP-LOG.md).
+signatures in [`SETUP-LOG.md`](./SETUP-LOG.md). The judge path (fresh
+burner → faucet → gas drip → buy filled exactly at quote → portfolio
+position) was re-verified end-to-end on 2 Dec 2026. Featured demo
+markets are seeded with end dates through 24 Dec 2026 so they stay live
+through the judging window (`scripts/seed-markets-v2.cjs`,
+`scripts/seed-group-v2.cjs`).
 
 ## How the pm-AMM is the core
 
@@ -111,9 +116,10 @@ pnpm build && pnpm start
 Optional environment (see `app/.env.example`):
 
 - `PREDARENA_BUILDER_SECRET` — devnet keypair (JSON array or base58) used
-  only to drip 0.02 devnet SOL of gas to fresh burner wallets when the
-  official faucet skips SOL. Without it, gas drip is disabled and the
-  faucet's own SOL (when granted) is used.
+  only to drip 0.06 devnet SOL of gas to fresh burner wallets when the
+  official faucet skips SOL (0.06 covers fees + ATA rent + market
+  creation). Without it, gas drip is disabled and the faucet's own SOL
+  (when granted) is used.
 - `NEXT_PUBLIC_SOLANA_RPC_URL` — defaults to the public devnet RPC.
 
 ## Deploy (Vercel)
@@ -133,7 +139,9 @@ Serverless note: in-memory caches are per-instance — acceptable at demo scale.
 NODE_PATH=$PWD/app/node_modules node scripts/e2e-test.cjs     # full binary lifecycle
 NODE_PATH=$PWD/app/node_modules node scripts/group-e2e.cjs    # multi-outcome lifecycle
 NODE_PATH=$PWD/app/node_modules node scripts/judge-sim.cjs    # fresh burner → faucet → trade
-NODE_PATH=$PWD/app/node_modules node scripts/seed-markets.cjs # featured demo markets
+NODE_PATH=$PWD/app/node_modules node scripts/seed-markets.cjs # featured demo markets (v1)
+NODE_PATH=$PWD/app/node_modules node scripts/seed-markets-v2.cjs # featured v2: live through 24 Dec
+NODE_PATH=$PWD/app/node_modules node scripts/seed-group-v2.cjs   # multi-outcome featured v2
 ```
 
 ## Honest limitations

@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { getMarketDetail } from "@/src/lib/server";
 
+// Devnet reads can take >10s on a cold serverless instance (full market
+// index build); allow up to 60s so first judge requests never time out.
+export const maxDuration = 60;
+
+
 
 export async function GET(_req: NextRequest, ctx: { params: Promise<{ pda: string }> }) {
   const { pda } = await ctx.params;
