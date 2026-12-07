@@ -292,3 +292,58 @@ dikonfirmasi (cek paralel lewat browser, target internal 6 Des 05:00 WITA).
 - Commit+push: 42c0fc9 (Featured floor + paket v2), 0563fe1 (tautan v2).
 - Demo v2 TERUNGGAH YouTube Unlisted 7 Des ~20:05 WITA: https://youtu.be/0YDjnjcZAGc — pemrosesan selesai, terverifikasi berputar 1:45, visibilitas Unlisted; tautan ditempel ke SUBMIT-PACKAGE.md + README.
 - Hub anti-dobel (read-only, @masboy24): tidak ada record PredArena; status Registered, tombol Submit project tersedia; Showcase hackathon 0 projects. Banner: submissions due Dec 9, 5:00 AM. Submit menunggu deploy Vercel + smoke produksi (drip burner bekerja) — deadline 9 Des 05:00 WITA.
+
+## 7 Dec 2026 22:22–22:52 WITA — deploy Vercel + smoke produksi + SUBMIT HUB ✅
+
+- **Vercel terhubung** (ketukan Mas di sesi malam). Project `predarena`
+  (`prj_mOUJGCvme7GKCvAa7yJxFI89MGWK`, team Mas Boy) dibuat via connector;
+  proteksi SSO dimatikan agar juri bisa membuka URL publik. Link GitHub
+  gagal ("need to add a Login Connection to your GitHub account"), jadi
+  deploy memakai upload file `app/` persis dari main (tanpa
+  `pnpm-lock.yaml` — batas argumen CLI; install npm). Env production
+  `PREDARENA_BUILDER_SECRET` (sensitive) terpasang dari keypair builder
+  tanpa pernah dicetak.
+- **Dua kegagalan deploy diperbaiki malam ini juga:**
+  1. Build pnpm gagal `ERR_PNPM_META_FETCH_FAIL` (ERR_INVALID_THIS saat
+     resolve tanpa lockfile) → install diganti npm.
+  2. `/api/markets` produksi 504/502: indeks cold >60 dtk + RPC publik
+     devnet 429. Perbaikan (commit `982676c`, `2e8ba47`): likuiditas +
+     share-supply hanya untuk market live, chunk RPC konkurensi terbatas
+     (3) + retry backoff + degradasi per-chunk, stale-while-revalidate.
+     Hasil: cold 12 dtk, 200.
+  3. Faucet pm-AMM kena cap harian global ("try again in 4 h") sehingga
+     burner hanya dapat SOL. Perbaikan (commit `4b0196d`): drip starter
+     250 mUSDC dari wallet builder bila faucet tidak mendanai (maks
+     8/hari, cooldown 10 mnt/wallet, cadangan builder 500 mUSDC, klaim
+     refill otomatis saat saldo builder <1.000) + baca saldo segar
+     sesudah drip.
+- **Smoke produksi LULUS** (https://predarena.vercel.app, deployment
+  final `dpl_Fzp7K7biD8fr56PK6xX63UF6F5cQ` = main `34f5433`):
+  `/` 200; `/api/markets` 200, Featured **8 live berakhir 20–24 Des
+  2026**; burner segar `Csk955NWuqXoSMMGG12NH4NRQMYjyXZmFnSvEJ7taJQT`
+  menerima drip 0,06 SOL (sig
+  `YHAikY6LT2NfW6SW83zLNAvNmx6Sh4PPAbFnEMxYCd21h4JL2LtCrUhU7SMZfi3v1ABJT1sMm1gywZK28LLZVpX`)
+  + 250 mUSDC starter (faucet sedang cap; jalur 1.000 mUSDC faucet
+  aktif lagi otomatis sesudah cap reset); beli YES 10 mUSDC di market
+  Featured `Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw` terisi persis
+  di quote (17,0305 YES, sig
+  `4LYQK7qsev4mWsmAwePR3SSGURRJ5Gxmso6XCeMzpwTZnmaZ3FqtfDo8h8t5YFUjK3iMXYmkQ4G28pzZUoLGwhvd`);
+  `/api/portfolio` menampilkan posisi. Judge sim lokal dengan kode yang
+  sama juga lulus (burner `C9yScUKVgZzQjmVxTDa6dqUjtpC62Z5TuH1iF8t9vVJL`,
+  sig `5sbGXpmED4gAZL8Grebyogfiotum5BnqdJ6JaZXiMTvvxFpnCLRwVWuc5v4tSuSKnM1RZ8e8S6kwNWKEoQsp5rt4`).
+- **Saldo builder sesudah smoke:** 3,6846 devnet SOL (≥0,5 ✓),
+  1.704,10 mUSDC.
+- **SUBMIT HUB SELESAI 22:51 WITA** (sebelum deadline 9 Des 05:00 WITA):
+  login API via tanda tangan wallet builder tertaut (@masboy24,
+  user `86bd294d-f1fe-48a8-bc9d-8fb8292831fc`); anti-dobel:
+  `hasSubmitted=false`, submission null → draft disimpan + dibaca
+  kembali → submit final. **Submission ID
+  `529869c3-3e91-4c68-8b34-dd18c9a7c022`, status `submitted`,
+  submitted_at 2026-12-07T14:51:36Z**; readback: registration-status
+  `hasSubmitted=true`, my-submission status `submitted` dengan
+  github/demo/video/bounty PREDICT
+  (`12772788-975d-4977-b5e7-56b50127f279`) persis seperti paket.
+  URL proyek publik mengikuti pola hub
+  https://hackathons.solana.com/hackathons/perps-and-prediction-markets/projects/529869c3-3e91-4c68-8b34-dd18c9a7c022
+  (404 saat dicek 22:52 — halaman proyek tampil sesudah showcase
+  dibuka; record API adalah bukti otoritatif).
