@@ -8,7 +8,13 @@ import {
   Transaction,
 } from "@solana/web3.js";
 
-import { BUILDER_PUBKEY, FAUCET_URL, RPC_URL } from "@/src/lib/constants";
+import {
+  createAssociatedTokenAccountInstruction,
+  createTransferInstruction,
+  getAssociatedTokenAddressSync,
+} from "@solana/spl-token";
+
+import { BUILDER_PUBKEY, FAUCET_URL, RAW, RPC_URL, USDC_MINT } from "@/src/lib/constants";
 import { getBalances } from "@/src/lib/server";
 
 // Devnet reads can take >10s on a cold serverless instance (full market
@@ -116,6 +122,73 @@ async function gasDrip(wallet: PublicKey): Promise<string | null> {
   throw new Error("gas drip not confirmed in time");
 }
 
+// ---- mUSDC starter drip (faucet-cap fallback) ------------------------------
+// The pm-AMM faucet has a global daily cap; when it is hit, a fresh burner
+// would get gas but no trading funds and the judge path dead-ends. The
+// builder wallet therefore backs a 250 mUSDC starter drip (enough for a
+// full judging session) whenever the faucet did not fund the wallet.
+// Guards: one drip per wallet per 10 minutes, max 8/day, builder keeps a
+// 500 mUSDC reserve. The builder opportunistically re-claims the faucet
+// (1 claim/hour) when its balance runs low.
+
+const lastUsdcDrip = new Map<string, number>();
+let usdcDripCount = 0;
+let usdcDripDay = "";
+const USDC_DRIP_AMOUNT = 250;
+
+async function usdcDrip(wallet: PublicKey): Promise<string | null> {
+  const builder = await loadBuilder();
+  if (!builder) throw new Error("usdc drip not configured");
+  if (wallet.equals(builder.publicKey)) return null;
+  const today = new Date().toISOString().slice(0, 10);
+  if (usdcDripDay !== today) {
+    usdcDripDay = today;
+    usdcDripCount = 0;
+  }
+  if (usdcDripCount >= 8) return null;
+  const last = lastUsdcDrip.get(wallet.toBase58()) ?? 0;
+  if (Date.now() - last < 10 * 60 * 1000) return null;
+
+  const builderBal = await getBalances(builder.publicKey.toBase58());
+  if (builderBal.usdc < 1000) {
+    // Best-effort refill from the official faucet (ignored if capped).
+    fetch(FAUCET_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ wallet: builder.publicKey.toBase58(), role: "player" }),
+    }).catch(() => {});
+  }
+  if (builderBal.usdc < USDC_DRIP_AMOUNT + 500) return null;
+
+  const conn = new Connection(RPC_URL, "confirmed");
+  const fromAta = getAssociatedTokenAddressSync(USDC_MINT, builder.publicKey);
+  const toAta = getAssociatedTokenAddressSync(USDC_MINT, wallet);
+  const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+  const tx = new Transaction({ blockhash, lastValidBlockHeight, feePayer: builder.publicKey });
+  const toInfo = await conn.getAccountInfo(toAta, "confirmed");
+  if (!toInfo) {
+    tx.add(createAssociatedTokenAccountInstruction(builder.publicKey, toAta, wallet, USDC_MINT));
+  }
+  tx.add(
+    createTransferInstruction(fromAta, toAta, builder.publicKey, USDC_DRIP_AMOUNT * RAW),
+  );
+  tx.sign(builder);
+  const sig = await conn.sendRawTransaction(tx.serialize(), { preflightCommitment: "confirmed" });
+  const deadline = Date.now() + 60_000;
+  while (Date.now() < deadline) {
+    const st = await conn.getSignatureStatuses([sig], { searchTransactionHistory: true });
+    const v = st.value[0];
+    if (v?.err) throw new Error(`usdc drip failed: ${JSON.stringify(v.err)}`);
+    if (v?.confirmationStatus === "confirmed" || v?.confirmationStatus === "finalized") {
+      lastUsdcDrip.set(wallet.toBase58(), Date.now());
+      usdcDripCount++;
+      return sig;
+    }
+    await new Promise((r) => setTimeout(r, 1200));
+  }
+  throw new Error("usdc drip not confirmed in time");
+}
+
 // ---- faucet proxy ----------------------------------------------------------
 
 export async function POST(req: NextRequest) {
@@ -155,6 +228,20 @@ export async function POST(req: NextRequest) {
     dripError = "gas drip failed";
   }
 
-  const balances = await getBalances(walletStr).catch(() => null);
-  return NextResponse.json({ faucet, dripSig, dripError, balances });
+  // If the faucet did not fund this wallet (daily cap / upstream error),
+  // fall back to the builder-backed starter drip so trading can start.
+  let usdcDripSig: string | null = null;
+  let usdcDripError: string | null = null;
+  let balances = await getBalances(walletStr, true).catch(() => null);
+  if (!balances || balances.usdc < 100) {
+    try {
+      usdcDripSig = await usdcDrip(wallet);
+    } catch (e) {
+      console.error("usdc drip failed", e);
+      usdcDripError = "usdc drip failed";
+    }
+    if (usdcDripSig) balances = await getBalances(walletStr, true).catch(() => balances);
+  }
+
+  return NextResponse.json({ faucet, dripSig, dripError, usdcDripSig, usdcDripError, balances });
 }

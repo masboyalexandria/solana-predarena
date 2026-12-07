@@ -501,7 +501,8 @@ export async function getPortfolio(owner: string): Promise<PositionDTO[]> {
   });
 }
 
-export async function getBalances(owner: string): Promise<BalancesDTO> {
+export async function getBalances(owner: string, fresh = false): Promise<BalancesDTO> {
+  if (fresh) cache.delete(`balances:${owner}`);
   return cached(`balances:${owner}`, 8_000, async () => {
     const conn = getConnection();
     const pk = new PublicKey(owner);
