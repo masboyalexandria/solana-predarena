@@ -15,9 +15,9 @@ Solana Perps and Prediction Markets hackathon · deadline **9 Dec 2026, 05:00 WI
   standard: arena → burner funded → itemised quote → trade sending at
   ~30s → settled position at ~38s → create → resolve → claim on market
   `HyJxW276hsfncnS3mPAcDg2oedDXfkpMhz5jD6SJnMR6`; frames verified at
-  5/16/30/38/60/100s) — **upload v2 to YouTube (Unlisted) and paste the
-  new link here BEFORE hub submit; verify it plays. Fallback if upload
-  fails: https://youtu.be/cp08LQMz4Oo (v1, 140s)**
+  5/16/30/38/60/100s) — **YouTube (Unlisted): https://youtu.be/0YDjnjcZAGc**
+  (uploaded 7 Dec 2026, processing complete, playback verified 1:45;
+  v1 fallback: https://youtu.be/cp08LQMz4Oo)
 - **Live demo URL:** _<VERCEL URL TBD at deploy, 7–8 Dec>_
 - **Judge contact:** Telegram @ramone_01 · masboyalexandria@gmail.com
 - **Hub account:** @masboy24 (wallet EhqsvV2UzaGDMBNhTfpYnHSBH29k3h5RAEBabWj1oKEz linked)
@@ -116,10 +116,8 @@ first judge request. Builder wallet at prep time: 4.05 devnet SOL
 ## Remaining steps for 7–8 Dec (in order)
 
 1. **Deploy to Vercel** — follow "Deploy 7 Des" above (~15 min).
-2. **Upload demo video v2** (re-cut 7 Dec 2026, `demo/predarena-demo-v2.mp4`,
-   105s): upload Unlisted, verify playback, paste the new link into
-   "Demo video" above. v1 link https://youtu.be/cp08LQMz4Oo stays as
-   fallback only if the upload fails.
+2. ~~Upload demo video v2~~ — DONE 7 Dec 2026: https://youtu.be/0YDjnjcZAGc
+   (Unlisted, playback verified). v1 https://youtu.be/cp08LQMz4Oo is fallback only.
 3. **Final repo pass** (Maya): README live-demo + video links, confirm
    `git status` clean, confirm the deployed build matches `main`.
 4. **Submit on the hub** (Maya drives, Mas's account already signed in

@@ -158,6 +158,6 @@ NODE_PATH=$PWD/app/node_modules node scripts/seed-group-v2.cjs   # multi-outcome
 
 - **Demo video:** recorded (silent, captioned, 2:20, real devnet flow:
   burner in one tap → trade with fee-shown quote → portfolio →
-  multi-outcome → create a 10-minute market → resolve → claim). Watch: https://youtu.be/cp08LQMz4Oo
+  multi-outcome → create a 10-minute market → resolve → claim). Watch: https://youtu.be/0YDjnjcZAGc (v2, 105s; v1: https://youtu.be/cp08LQMz4Oo)
 - **Live demo:** deployed 7–8 Dec for judging (link added here at deploy).
 - Script: [`docs/demo-script.md`](./docs/demo-script.md).
