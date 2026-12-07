@@ -98,15 +98,49 @@ function toDTO(
   };
 }
 
-/** Run chunked RPC reads concurrently (public RPC latency dominates). */
-async function mapChunks<T, R>(
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Retry an RPC read on 429/transient errors with backoff. */
+async function rpcRetry<T>(fn: () => Promise<T>, attempts = 3): Promise<T> {
+  let lastErr: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      lastErr = e;
+      const msg = e instanceof Error ? e.message : String(e);
+      if (!/429|rate|timeout|fetch failed|ECONN|socket/i.test(msg) || i === attempts - 1) throw e;
+      await sleep(600 * 2 ** i);
+    }
+  }
+  throw lastErr;
+}
+
+/**
+ * Run chunked RPC reads with bounded concurrency. The public devnet RPC
+ * 429s hard under bursts (Vercel egress IPs are shared), so chunks are
+ * paced and a failed chunk degrades to "unknown" instead of failing the
+ * whole index build.
+ */
+async function mapChunks<T>(
   items: T[],
   size: number,
-  fn: (chunk: T[], offset: number) => Promise<R>,
-): Promise<R[]> {
+  fn: (chunk: T[], offset: number) => Promise<void>,
+): Promise<void> {
   const chunks: { chunk: T[]; offset: number }[] = [];
   for (let i = 0; i < items.length; i += size) chunks.push({ chunk: items.slice(i, i + size), offset: i });
-  return Promise.all(chunks.map(({ chunk, offset }) => fn(chunk, offset)));
+  let next = 0;
+  const workers = Array.from({ length: Math.min(3, chunks.length) }, async () => {
+    while (next < chunks.length) {
+      const { chunk, offset } = chunks[next++];
+      try {
+        await rpcRetry(() => fn(chunk, offset));
+      } catch {
+        /* degrade: those markets keep null/0 metrics this cycle */
+      }
+    }
+  });
+  await Promise.all(workers);
 }
 
 /** Vault USDC balances for many markets in batched RPC calls. */
@@ -161,7 +195,7 @@ interface MarketIndex {
 
 async function loadMarketIndex(): Promise<MarketIndex> {
   const client = getReadClient();
-  const all = await client.fetchAllMarkets(MARKET_DATA_SIZE);
+  const all = await rpcRetry(() => client.fetchAllMarkets(MARKET_DATA_SIZE), 5);
   const musdc = all.filter((m) => m.account.collateralMint.equals(USDC_MINT));
   // Liquidity + share supplies only for LIVE markets (the tradable set and
   // the Featured rail). Fetching them for ~2,000 historical markets made
@@ -178,24 +212,22 @@ async function loadMarketIndex(): Promise<MarketIndex> {
         .map((m) => [m.account.group.toBase58(), m.account.group]),
     ).values(),
   ];
-  const [liq, shareMap, groupNames] = await Promise.all([
-    vaultBalances(live.map((m) => m.publicKey)),
-    shareSupplies(live),
-    (async () => {
-      const names = new Map<string, string>();
-      if (groupPdas.length > 0) {
-        try {
-          const groups = await client.program.account.groupMarket.fetchMultiple(groupPdas);
-          groups.forEach((g, i) => {
-            if (g) names.set(groupPdas[i].toBase58(), decodeName(g.name));
-          });
-        } catch {
-          /* leg cards fall back to bare leg names */
-        }
-      }
-      return names;
-    })(),
-  ]);
+  // Sequential on purpose: the public RPC 429s under parallel bursts.
+  const liq = await vaultBalances(live.map((m) => m.publicKey));
+  const shareMap = await shareSupplies(live);
+  const groupNames = new Map<string, string>();
+  if (groupPdas.length > 0) {
+    try {
+      const groups = await rpcRetry(() =>
+        client.program.account.groupMarket.fetchMultiple(groupPdas),
+      );
+      groups.forEach((g, i) => {
+        if (g) groupNames.set(groupPdas[i].toBase58(), decodeName(g.name));
+      });
+    } catch {
+      /* leg cards fall back to bare leg names */
+    }
+  }
   const dtos: MarketDTO[] = [];
   const byPda = new Map<string, MarketDTO>();
   const byMint = new Map<string, { dto: MarketDTO; side: "yes" | "no" }>();
