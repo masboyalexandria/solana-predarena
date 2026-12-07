@@ -231,8 +231,12 @@ export async function listMarkets(opts: {
         return b.shares - a.shares;
     }
   });
+  // Featured rail = builder-seeded showcase markets that stay live through
+  // the judging window (end on/after 20 Dec 2026); short-lived seeded
+  // markets stay tradable in the main list but leave the rail.
+  const FEATURED_END_FLOOR = Date.UTC(2026, 11, 20) / 1000;
   const featured = idx.dtos
-    .filter((r) => r.featured && r.status === "live")
+    .filter((r) => r.featured && r.status === "live" && r.endTs >= FEATURED_END_FLOOR)
     .sort((a, b) => a.secondsLeft - b.secondsLeft);
   return { markets: sorted.slice(0, opts.limit), total: sorted.length, featured, stats };
 }

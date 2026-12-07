@@ -10,10 +10,14 @@ Solana Perps and Prediction Markets hackathon · deadline **9 Dec 2026, 05:00 WI
   product core — every price is a live implied probability, every trade
   settles on-chain, and anyone is trading in one tap with a burner wallet.
 - **GitHub repo:** https://github.com/masboyalexandria/solana-predarena
-- **Demo video:** `demo/predarena-demo.mp4` in this workspace (silent,
-  captioned, 140s, 1920×1080, real devnet flow incl. create → resolve →
-  claim on market `HyJxW276hsfncnS3mPAcDg2oedDXfkpMhz5jD6SJnMR6`) —
-  **YouTube (Unlisted): https://youtu.be/cp08LQMz4Oo**
+- **Demo video:** `demo/predarena-demo-v2.mp4` in this workspace (silent,
+  captioned, 105s, 1920×1080, re-cut 7 Dec 2026 to the first-screen
+  standard: arena → burner funded → itemised quote → trade sending at
+  ~30s → settled position at ~38s → create → resolve → claim on market
+  `HyJxW276hsfncnS3mPAcDg2oedDXfkpMhz5jD6SJnMR6`; frames verified at
+  5/16/30/38/60/100s) — **upload v2 to YouTube (Unlisted) and paste the
+  new link here BEFORE hub submit; verify it plays. Fallback if upload
+  fails: https://youtu.be/cp08LQMz4Oo (v1, 140s)**
 - **Live demo URL:** _<VERCEL URL TBD at deploy, 7–8 Dec>_
 - **Judge contact:** Telegram @ramone_01 · masboyalexandria@gmail.com
 - **Hub account:** @masboy24 (wallet EhqsvV2UzaGDMBNhTfpYnHSBH29k3h5RAEBabWj1oKEz linked)
@@ -112,8 +116,10 @@ first judge request. Builder wallet at prep time: 4.05 devnet SOL
 ## Remaining steps for 7–8 Dec (in order)
 
 1. **Deploy to Vercel** — follow "Deploy 7 Des" above (~15 min).
-2. ~~Upload the demo video~~ — DONE 2 Dec by Maya: https://youtu.be/cp08LQMz4Oo (Unlisted,
-   verified in Studio).
+2. **Upload demo video v2** (re-cut 7 Dec 2026, `demo/predarena-demo-v2.mp4`,
+   105s): upload Unlisted, verify playback, paste the new link into
+   "Demo video" above. v1 link https://youtu.be/cp08LQMz4Oo stays as
+   fallback only if the upload fails.
 3. **Final repo pass** (Maya): README live-demo + video links, confirm
    `git status` clean, confirm the deployed build matches `main`.
 4. **Submit on the hub** (Maya drives, Mas's account already signed in
@@ -152,3 +158,9 @@ first judge request. Builder wallet at prep time: 4.05 devnet SOL
   drip tx `4eoyqBVjtswKCemhjX5e647FqmmAXwyFgd5e6Q3XFH5bAhshzLaNwkNrWU2gASPJebMm2mvE8ZqjFv7wCSzv6iWx`,
   buy tx `5oB2sy2mvYWsmDjZcRXrKASbPYD4Uyhikd9rVLrnd6GHKaRHA5MycNYL7M35w9Fu5Pb1EiVmocY6QcvmjF7AzRNs`
   (filled exactly at quote).
+
+## Penguatan 4 Des 2026 (pelajaran Even Realities — saringan pertama)
+- README repo: layar pertama = tautan live demo + instruksi "tap once to trade" + screenshot arena; detail arsitektur di bawahnya.
+- Featured v2 markets wajib LIVE selama masa penjurian (20–24 Des) agar juri melihat showcase penuh, bukan pasar kedaluwarsa.
+- Verifikasi sebelum submit: buka live demo sebagai pengunjung baru — burner wallet + trade pertama harus selesai <60 detik tanpa bantuan.
+- Video: 30 detik pertama = trade nyata selesai (bukan intro/logo).
