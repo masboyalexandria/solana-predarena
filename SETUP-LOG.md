@@ -284,3 +284,11 @@ dikonfirmasi (cek paralel lewat browser, target internal 6 Des 05:00 WITA).
   dijalankan malam ini (jadwal 7 Des).
 - **Dokumen diperbaiki:** README + `.env.example` angka drip basi
   0,02 → 0,06 SOL; README mencatat Featured v2 + judge sim 2 Dec.
+
+## 7 Dec 2026 20:00 WITA — sesi malam: verifikasi + demo v2 live
+- Run predarena-submit-7des 08:00 dihentikan Mas 08:06; tidak ada unggahan/submisi terlanjur: demo v2 belum terunggah (hanya v1 cp08LQMz4Oo di channel), hub tanpa record PredArena.
+- Vercel: `vercel status` = not_connected (connect_url https://agent.meta.ai/connectors/connect/vercel) — menunggu ketukan Mas di sesi ini. Deploy belum jalan.
+- Build lokal bersih (`pnpm build` lulus); smoke server produksi lokal: / 200, /api/markets 200, total 1.384 market, Featured 8 live berakhir 20–24 Des (floor Featured ≥20 Des diterapkan di server.ts). Saldo builder terverifikasi segar via RPC devnet: 3,92690905 SOL (≥0,5 ✓).
+- Commit+push: 42c0fc9 (Featured floor + paket v2), 0563fe1 (tautan v2).
+- Demo v2 TERUNGGAH YouTube Unlisted 7 Des ~20:05 WITA: https://youtu.be/0YDjnjcZAGc — pemrosesan selesai, terverifikasi berputar 1:45, visibilitas Unlisted; tautan ditempel ke SUBMIT-PACKAGE.md + README.
+- Hub anti-dobel (read-only, @masboy24): tidak ada record PredArena; status Registered, tombol Submit project tersedia; Showcase hackathon 0 projects. Banner: submissions due Dec 9, 5:00 AM. Submit menunggu deploy Vercel + smoke produksi (drip burner bekerja) — deadline 9 Des 05:00 WITA.
