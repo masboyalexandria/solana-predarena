@@ -36,7 +36,12 @@ async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Pr
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < ttlMs) return hit.value as T;
   const pending = inflight.get(key);
-  if (pending) return pending as Promise<T>;
+  if (pending) {
+    // Stale-while-revalidate: a refresh is already running; serve the
+    // stale value instead of making this request wait for the RPC.
+    if (hit) return hit.value as T;
+    return pending as Promise<T>;
+  }
   const p = load()
     .then((v) => {
       cache.set(key, { at: Date.now(), value: v });
@@ -44,6 +49,20 @@ async function cached<T>(key: string, ttlMs: number, load: () => Promise<T>): Pr
     })
     .finally(() => inflight.delete(key));
   inflight.set(key, p);
+  if (hit) {
+    // Serve stale now, refresh in the background (kept alive past the
+    // response via after() when a request context exists).
+    p.catch(() => {});
+    try {
+      const { after } = await import("next/server");
+      after(async () => {
+        await p.catch(() => {});
+      });
+    } catch {
+      /* no request context (scripts/tests) — the promise still runs */
+    }
+    return hit.value as T;
+  }
   return p;
 }
 
@@ -79,22 +98,32 @@ function toDTO(
   };
 }
 
+/** Run chunked RPC reads concurrently (public RPC latency dominates). */
+async function mapChunks<T, R>(
+  items: T[],
+  size: number,
+  fn: (chunk: T[], offset: number) => Promise<R>,
+): Promise<R[]> {
+  const chunks: { chunk: T[]; offset: number }[] = [];
+  for (let i = 0; i < items.length; i += size) chunks.push({ chunk: items.slice(i, i + size), offset: i });
+  return Promise.all(chunks.map(({ chunk, offset }) => fn(chunk, offset)));
+}
+
 /** Vault USDC balances for many markets in batched RPC calls. */
 async function vaultBalances(pdas: PublicKey[]): Promise<Map<string, number>> {
   const conn = getConnection();
   const client = getReadClient();
   const out = new Map<string, number>();
   const vaults = pdas.map((p) => client.marketVault(p));
-  for (let i = 0; i < vaults.length; i += 100) {
-    const chunk = vaults.slice(i, i + 100);
+  await mapChunks(vaults, 100, async (chunk, offset) => {
     const infos = await conn.getMultipleAccountsInfo(chunk, "confirmed");
     infos.forEach((info, j) => {
       if (info && info.data.length >= 72) {
         const amount = info.data.readBigUInt64LE(64);
-        out.set(pdas[i + j].toBase58(), Number(amount) / RAW);
+        out.set(pdas[offset + j].toBase58(), Number(amount) / RAW);
       }
     });
-  }
+  });
   return out;
 }
 
@@ -107,15 +136,14 @@ async function shareSupplies(
   const mints: PublicKey[] = [];
   for (const m of markets) mints.push(m.account.yesMint, m.account.noMint);
   const supplies = new Map<string, number>();
-  for (let i = 0; i < mints.length; i += 100) {
-    const chunk = mints.slice(i, i + 100);
+  await mapChunks(mints, 100, async (chunk) => {
     const infos = await conn.getMultipleAccountsInfo(chunk, "confirmed");
     infos.forEach((info, j) => {
       if (info && info.data.length >= 44) {
         supplies.set(chunk[j].toBase58(), Number(info.data.readBigUInt64LE(36)) / RAW);
       }
     });
-  }
+  });
   for (const m of markets) {
     const yes = supplies.get(m.account.yesMint.toBase58()) ?? 0;
     const no = supplies.get(m.account.noMint.toBase58()) ?? 0;
@@ -135,17 +163,14 @@ async function loadMarketIndex(): Promise<MarketIndex> {
   const client = getReadClient();
   const all = await client.fetchAllMarkets(MARKET_DATA_SIZE);
   const musdc = all.filter((m) => m.account.collateralMint.equals(USDC_MINT));
-  const now = Math.floor(Date.now() / 1000);
-  // Liquidity only for markets someone might trade or just resolved (30d).
-  const wantLiq = musdc
-    .filter((m) => m.account.endTs.toNumber() > now - 30 * 86400)
-    .map((m) => m.publicKey);
-  const liq = await vaultBalances(wantLiq);
-  const shareMap = await shareSupplies(
-    musdc.filter((m) => m.account.endTs.toNumber() > now - 30 * 86400),
-  );
-  // Group questions for leg cards (one batched fetch for distinct groups).
-  const groupNames = new Map<string, string>();
+  // Liquidity + share supplies only for LIVE markets (the tradable set and
+  // the Featured rail). Fetching them for ~2,000 historical markets made
+  // the cold index build exceed the serverless time budget; detail pages
+  // fill liquidity in on demand for non-live markets.
+  const live = musdc.filter((m) => {
+    const s = marketState(m.account);
+    return !s.resolved && !s.expired;
+  });
   const groupPdas = [
     ...new Map(
       musdc
@@ -153,16 +178,24 @@ async function loadMarketIndex(): Promise<MarketIndex> {
         .map((m) => [m.account.group.toBase58(), m.account.group]),
     ).values(),
   ];
-  if (groupPdas.length > 0) {
-    try {
-      const groups = await client.program.account.groupMarket.fetchMultiple(groupPdas);
-      groups.forEach((g, i) => {
-        if (g) groupNames.set(groupPdas[i].toBase58(), decodeName(g.name));
-      });
-    } catch {
-      /* leg cards fall back to bare leg names */
-    }
-  }
+  const [liq, shareMap, groupNames] = await Promise.all([
+    vaultBalances(live.map((m) => m.publicKey)),
+    shareSupplies(live),
+    (async () => {
+      const names = new Map<string, string>();
+      if (groupPdas.length > 0) {
+        try {
+          const groups = await client.program.account.groupMarket.fetchMultiple(groupPdas);
+          groups.forEach((g, i) => {
+            if (g) names.set(groupPdas[i].toBase58(), decodeName(g.name));
+          });
+        } catch {
+          /* leg cards fall back to bare leg names */
+        }
+      }
+      return names;
+    })(),
+  ]);
   const dtos: MarketDTO[] = [];
   const byPda = new Map<string, MarketDTO>();
   const byMint = new Map<string, { dto: MarketDTO; side: "yes" | "no" }>();
@@ -328,6 +361,16 @@ export async function getMarketDetail(pda: string): Promise<MarketDetailDTO | nu
     return buildDetail(fresh, acc);
   }
   const acc = idx.accounts.get(pda);
+  if (dto.liquidityUsdc === null && acc) {
+    // Non-live market: the index skips its vault/supply reads; fill them
+    // in for this single market so the detail page stays complete.
+    const [liq, shares] = await Promise.all([
+      vaultBalances([new PublicKey(pda)]),
+      shareSupplies([{ publicKey: new PublicKey(pda), account: acc }]),
+    ]);
+    dto.liquidityUsdc = liq.get(pda) ?? null;
+    dto.shares = shares.get(pda) ?? dto.shares;
+  }
   return buildDetail(dto, acc);
 }
 
