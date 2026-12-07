@@ -18,7 +18,7 @@ Solana Perps and Prediction Markets hackathon · deadline **9 Dec 2026, 05:00 WI
   5/16/30/38/60/100s) — **YouTube (Unlisted): https://youtu.be/0YDjnjcZAGc**
   (uploaded 7 Dec 2026, processing complete, playback verified 1:45;
   v1 fallback: https://youtu.be/cp08LQMz4Oo)
-- **Live demo URL:** _<VERCEL URL TBD at deploy, 7–8 Dec>_
+- **Live demo URL:** https://predarena.vercel.app
 - **Judge contact:** Telegram @ramone_01 · masboyalexandria@gmail.com
 - **Hub account:** @masboy24 (wallet EhqsvV2UzaGDMBNhTfpYnHSBH29k3h5RAEBabWj1oKEz linked)
 
@@ -33,7 +33,9 @@ multi-leg markets. All trading, liquidity, resolution and payouts settle
 on-chain through `@pm-amm/sdk` on Solana devnet.
 
 What a judge can do in under a minute: open the app, tap once to create a
-burner wallet (1,000 test USDC + gas arrive automatically), and trade any
+burner wallet (test USDC + gas arrive automatically — 1,000 mUSDC from the
+pm-AMM faucet, with a builder-backed starter drip if the faucet's daily
+cap is hit), and trade any
 of ~2,100 live pm-AMM markets or our seeded Featured markets. Quotes use
 the pm-AMM's exact math — the 2% swap fee, average price, minimum received
 and payout-if-you-win are itemised before signing (verified quote accuracy
@@ -115,7 +117,9 @@ first judge request. Builder wallet at prep time: 4.05 devnet SOL
 
 ## Remaining steps for 7–8 Dec (in order)
 
-1. **Deploy to Vercel** — follow "Deploy 7 Des" above (~15 min).
+1. ~~Deploy to Vercel~~ — DONE 7 Dec 2026: https://predarena.vercel.app
+   (production smoke-checked: Featured 8 live 20–24 Dec, burner drip +
+   buy + portfolio verified end-to-end).
 2. ~~Upload demo video v2~~ — DONE 7 Dec 2026: https://youtu.be/0YDjnjcZAGc
    (Unlisted, playback verified). v1 https://youtu.be/cp08LQMz4Oo is fallback only.
 3. **Final repo pass** (Maya): README live-demo + video links, confirm
