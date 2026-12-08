@@ -228,31 +228,57 @@
             "name": "Will Bitcoin dominance stay above 55% through Dec 20?",
             "yes": 0,
             "no": 61.852872,
-            "valueUsdc": 22.553668575352955
-          },
-          {
-            "market": "JQZ278vorEvGgpneaGKseJSaQ6THUwxWzWurz1oPK4c",
-            "name": "Will SOL trade above $150 before Dec 31?",
-            "yes": 40.717794,
-            "no": 0,
-            "valueUsdc": 20.880138604866534
+            "valueUsdc": 24.65055698536424
           },
           {
             "market": "HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y",
             "name": "Will SOL close above $120 before Dec 25?",
             "yes": 30.38804,
             "no": 0,
-            "valueUsdc": 17.826772654858303
+            "valueUsdc": 19.743333951124313
+          },
+          {
+            "market": "JQZ278vorEvGgpneaGKseJSaQ6THUwxWzWurz1oPK4c",
+            "name": "Will SOL trade above $150 before Dec 31?",
+            "yes": 40.717794,
+            "no": 0,
+            "valueUsdc": 19.734615123990057
+          },
+          {
+            "market": "BPRRF6PgyiavazeGyXUECFm75zxy99AWc7hkFTk3aN2w",
+            "name": "Will BTC close above $140,000 in December?",
+            "yes": 0,
+            "no": 18.142737,
+            "valueUsdc": 11.059884499623665
+          },
+          {
+            "market": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
+            "name": "BTC",
+            "yes": 0,
+            "no": 11.940952,
+            "valueUsdc": 10.969274689412279
           },
           {
             "market": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
             "name": "ETH",
             "yes": 0,
             "no": 11.094179,
-            "valueUsdc": 8.17575661109611
+            "valueUsdc": 9.919905285268074
+          },
+          {
+            "market": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
+            "name": "Will ETH outperform SOL through Dec 20?",
+            "yes": 13.766622,
+            "no": 0,
+            "valueUsdc": 8.330535760627324
           }
         ],
         "balances": null
+      },
+      "balancesFinal": {
+        "sol": 0.021592825,
+        "usdc": 23.850658,
+        "at": "2026-12-08 21:57:33 WITA"
       }
     },
     {
@@ -289,24 +315,50 @@
             "name": "Will BTC trade above $130,000 before Dec 25?",
             "yes": 93.30162,
             "no": 0,
-            "valueUsdc": 44.93881477132251
+            "valueUsdc": 37.77931147336367
+          },
+          {
+            "market": "3oyiEwgv6qE8PUCcyV34B5ansX8THjs2vydfxh35wtdR",
+            "name": "HYPE",
+            "yes": 110.775157,
+            "no": 0,
+            "valueUsdc": 33.62454370849916
           },
           {
             "market": "BPRRF6PgyiavazeGyXUECFm75zxy99AWc7hkFTk3aN2w",
             "name": "Will BTC close above $140,000 in December?",
             "yes": 0,
             "no": 52.526945,
-            "valueUsdc": 38.909172730598904
+            "valueUsdc": 32.02063419747995
+          },
+          {
+            "market": "Qov5u1N5DkAiJoHRDhTD1FpGDohJny7uQ385KtYtFpf",
+            "name": "Will ETH close above $4,000 before Dec 31?",
+            "yes": 27.412247,
+            "no": 0,
+            "valueUsdc": 11.843356591796429
+          },
+          {
+            "market": "DAiEepoPFTcGk5ADzvtRqrxbsLTzVaj74wLJLzV6Vif8",
+            "name": "Will Bitcoin dominance stay above 55% through Dec 20?",
+            "yes": 0,
+            "no": 23.352853,
+            "valueUsdc": 9.306937819271097
           },
           {
             "market": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
             "name": "SOL",
             "yes": 0,
             "no": 22.578933,
-            "valueUsdc": 5.433973693999168
+            "valueUsdc": 4.869486539830456
           }
         ],
         "balances": null
+      },
+      "balancesFinal": {
+        "sol": 0.023111775,
+        "usdc": 27.156452,
+        "at": "2026-12-08 21:57:59 WITA"
       }
     },
     {
@@ -336,9 +388,60 @@
         "at": "2026-12-08 21:50:42 WITA"
       },
       "portfolioAfter": {
-        "httpStatus": 502,
-        "positions": [],
+        "httpStatus": 200,
+        "positions": [
+          {
+            "market": "JQZ278vorEvGgpneaGKseJSaQ6THUwxWzWurz1oPK4c",
+            "name": "Will SOL trade above $150 before Dec 31?",
+            "yes": 0,
+            "no": 87.476088,
+            "valueUsdc": 45.07922020229256
+          },
+          {
+            "market": "HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y",
+            "name": "Will SOL close above $120 before Dec 25?",
+            "yes": 55.462571,
+            "no": 0,
+            "valueUsdc": 36.03444187387349
+          },
+          {
+            "market": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
+            "name": "SOL",
+            "yes": 28.397771,
+            "no": 0,
+            "valueUsdc": 22.27336451694397
+          }
+        ],
         "balances": null
+      },
+      "faucetRetries": [
+        {
+          "httpStatus": 200,
+          "at": "2026-12-08 21:56:50 WITA",
+          "faucetStatus": 429,
+          "faucetBody": {
+            "error": "The faucet hit its daily cap — try again in 5 h"
+          },
+          "dripSig": "4taUAvMK68E443UwU386XGc2Q9Wbue4eBcuHCYgXfHgGYhXBnijBvkgBSr7D9ZY6FMoPKB4DVBmtk4rCibU8HTGo",
+          "dripError": null,
+          "usdcDripSig": null,
+          "usdcDripError": null,
+          "balancesReported": {
+            "owner": "DrxPB3NHTZTdBpKk6JfDfdQKbu4hexgbwQkNkjmyhWBk",
+            "sol": 0.06,
+            "usdc": 250
+          }
+        }
+      ],
+      "balancesAfterRetry": {
+        "sol": 0.06,
+        "usdc": 250,
+        "at": "2026-12-08 21:56:56 WITA"
+      },
+      "balancesFinal": {
+        "sol": 0.027653625,
+        "usdc": 93.613242,
+        "at": "2026-12-08 21:58:21 WITA"
       }
     },
     {
@@ -375,31 +478,50 @@
             "name": "Will Bitcoin dominance stay above 55% through Dec 20?",
             "yes": 105.502972,
             "no": 0,
-            "valueUsdc": 67.03298690047636
+            "valueUsdc": 63.45630643188721
           },
           {
             "market": "HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y",
             "name": "Will SOL close above $120 before Dec 25?",
             "yes": 81.911224,
             "no": 0,
-            "valueUsdc": 48.052219495866574
+            "valueUsdc": 53.21832700553733
+          },
+          {
+            "market": "BPRRF6PgyiavazeGyXUECFm75zxy99AWc7hkFTk3aN2w",
+            "name": "Will BTC close above $140,000 in December?",
+            "yes": 86.373946,
+            "no": 20.343095,
+            "valueUsdc": 46.12127709608215
+          },
+          {
+            "market": "7MHTreDCKWSUKFZh3c6VrPW4GhJU3gKasDCcsCBkgCZn",
+            "name": "Will BTC trade above $130,000 before Dec 25?",
+            "yes": 0,
+            "no": 36.010731,
+            "valueUsdc": 21.42941266027007
           },
           {
             "market": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
             "name": "BTC",
             "yes": 0,
             "no": 25.710102,
-            "valueUsdc": 22.767479871973094
+            "valueUsdc": 18.37617774094598
           },
           {
-            "market": "BPRRF6PgyiavazeGyXUECFm75zxy99AWc7hkFTk3aN2w",
-            "name": "Will BTC close above $140,000 in December?",
+            "market": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
+            "name": "ETH",
             "yes": 0,
-            "no": 20.343095,
-            "valueUsdc": 15.069084966391687
+            "no": 19.05232,
+            "valueUsdc": 15.751668474129426
           }
         ],
         "balances": null
+      },
+      "balancesFinal": {
+        "sol": 0.0509063,
+        "usdc": 44.100947,
+        "at": "2026-12-08 21:58:44 WITA"
       }
     },
     {
@@ -436,31 +558,57 @@
             "name": "HYPE",
             "yes": 0,
             "no": 72.343648,
-            "valueUsdc": 63.06413693257006
+            "valueUsdc": 50.38455337909796
           },
           {
             "market": "JQZ278vorEvGgpneaGKseJSaQ6THUwxWzWurz1oPK4c",
             "name": "Will SOL trade above $150 before Dec 31?",
             "yes": 69.277172,
             "no": 0,
-            "valueUsdc": 35.525425407702066
+            "valueUsdc": 33.576434084284145
+          },
+          {
+            "market": "Qov5u1N5DkAiJoHRDhTD1FpGDohJny7uQ385KtYtFpf",
+            "name": "Will ETH close above $4,000 before Dec 31?",
+            "yes": 0,
+            "no": 53.154152,
+            "valueUsdc": 30.189103696205375
           },
           {
             "market": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
             "name": "SOL",
             "yes": 34.908271,
             "no": 0,
-            "valueUsdc": 26.507049103597982
+            "valueUsdc": 27.379777259252645
+          },
+          {
+            "market": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
+            "name": "Will ETH outperform SOL through Dec 20?",
+            "yes": 32.830033,
+            "no": 0,
+            "valueUsdc": 21.28495392836072
+          },
+          {
+            "market": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
+            "name": "BTC",
+            "yes": 51.339736,
+            "no": 0,
+            "valueUsdc": 14.64489465284226
           },
           {
             "market": "7MHTreDCKWSUKFZh3c6VrPW4GhJU3gKasDCcsCBkgCZn",
             "name": "Will BTC trade above $130,000 before Dec 25?",
             "yes": 0,
             "no": 22.061391,
-            "valueUsdc": 11.43550086275778
+            "valueUsdc": 13.128382525713466
           }
         ],
         "balances": null
+      },
+      "balancesFinal": {
+        "sol": 0.04939235,
+        "usdc": 51.058998,
+        "at": "2026-12-08 21:59:09 WITA"
       }
     },
     {
@@ -493,6 +641,30 @@
         "httpStatus": 200,
         "positions": [],
         "balances": null
+      },
+      "faucetRetries": [
+        {
+          "httpStatus": 200,
+          "at": "2026-12-08 21:56:56 WITA",
+          "faucetStatus": 429,
+          "faucetBody": {
+            "error": "The faucet hit its daily cap — try again in 5 h"
+          },
+          "dripSig": null,
+          "dripError": null,
+          "usdcDripSig": null,
+          "usdcDripError": null,
+          "balancesReported": {
+            "owner": "9z9zS4kqDBtFQV637mJzbVxHLcdDM4fX4SsDrNpJBq4W",
+            "sol": 0.06,
+            "usdc": 0
+          }
+        }
+      ],
+      "balancesAfterRetry": {
+        "sol": 0.06,
+        "usdc": 0,
+        "at": "2026-12-08 21:56:59 WITA"
       }
     },
     {
@@ -525,6 +697,30 @@
         "httpStatus": 200,
         "positions": [],
         "balances": null
+      },
+      "faucetRetries": [
+        {
+          "httpStatus": 200,
+          "at": "2026-12-08 21:56:59 WITA",
+          "faucetStatus": 429,
+          "faucetBody": {
+            "error": "The faucet hit its daily cap — try again in 5 h"
+          },
+          "dripSig": null,
+          "dripError": null,
+          "usdcDripSig": null,
+          "usdcDripError": null,
+          "balancesReported": {
+            "owner": "GyboNiQMpdnn7Y7Rhzt2NFqCBZhSKk7jaHQYrv8JYmAt",
+            "sol": 0.06,
+            "usdc": 0
+          }
+        }
+      ],
+      "balancesAfterRetry": {
+        "sol": 0.06,
+        "usdc": 0,
+        "at": "2026-12-08 21:57:01 WITA"
       }
     },
     {
@@ -554,9 +750,33 @@
         "at": "2026-12-08 21:51:54 WITA"
       },
       "portfolioAfter": {
-        "httpStatus": 502,
+        "httpStatus": 200,
         "positions": [],
         "balances": null
+      },
+      "faucetRetries": [
+        {
+          "httpStatus": 200,
+          "at": "2026-12-08 21:57:01 WITA",
+          "faucetStatus": 429,
+          "faucetBody": {
+            "error": "The faucet hit its daily cap — try again in 5 h"
+          },
+          "dripSig": null,
+          "dripError": null,
+          "usdcDripSig": null,
+          "usdcDripError": null,
+          "balancesReported": {
+            "owner": "EaBTuBiZrTQdWHJnrWoJtnVt65TmcMbTraGQUiXxbCUu",
+            "sol": 0.06,
+            "usdc": 0
+          }
+        }
+      ],
+      "balancesAfterRetry": {
+        "sol": 0.06,
+        "usdc": 0,
+        "at": "2026-12-08 21:57:04 WITA"
       }
     }
   ],
@@ -586,6 +806,20 @@
       "endAtWita": "2026-12-30 21:52:00 WITA",
       "priceAfterCreate": 0.4000000000000109,
       "at": "2026-12-08 21:52:00 WITA"
+    },
+    {
+      "name": "Will ETH close above $4,000 before Dec 31?",
+      "pda": "Qov5u1N5DkAiJoHRDhTD1FpGDohJny7uQ385KtYtFpf",
+      "marketId": 250695587641867,
+      "creatorBurner": "DrxPB3NHTZTdBpKk6JfDfdQKbu4hexgbwQkNkjmyhWBk",
+      "createSig": "JmLGG5uPVQbcE4Pr52FNad2qV4fy7PbXCoJUi6uRAFYcXXMh1ugAnk3Zy6Cb5vSDxB8ZHpK7Q4BbnqsJvmr7Hek",
+      "depositUsdc": 60,
+      "seedBps": 5000,
+      "endTs": 1798639026,
+      "endAtWita": "2026-12-30 21:57:06 WITA",
+      "priceAfterCreate": 0.5000000010000096,
+      "at": "2026-12-08 21:57:06 WITA",
+      "phase": 2
     }
   ],
   "trades": [
@@ -1047,6 +1281,566 @@
         "no": 0,
         "usdcBalance": 108.876954
       }
+    },
+    {
+      "burner": "CcJ6qA41PdDnGhnA6JPFyayxF2ZZptMwqmxMSrRHCK1V",
+      "burnerIndex": 0,
+      "market": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
+      "marketName": "Will ETH outperform SOL through Dec 20?",
+      "direction": "usdcToYes",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 17000000,
+      "amountIn": 17,
+      "quotedOut": 27.533258,
+      "quotedFeeUsdc": 0.34,
+      "priceBefore": 0.5865785040069543,
+      "priceAfter": 0.6234378235671476,
+      "signature": "42PM4zhoN4qRBZhKVuomQ9egwuXJUzs8hEprLQf9PLZCEwPc73PLDYRUqAmsUhy9GiXNRyTCYkDF1kJjCWi7YRqs",
+      "at": "2026-12-08 21:57:11 WITA",
+      "blockTimeApprox": "2026-12-08T13:57:11.583Z",
+      "sharesDelta": {
+        "yes": 27.533243,
+        "no": 0,
+        "usdc": -17
+      },
+      "positionAfter": {
+        "yes": 27.533243,
+        "no": 0,
+        "usdcBalance": 40.562925
+      }
+    },
+    {
+      "burner": "CcJ6qA41PdDnGhnA6JPFyayxF2ZZptMwqmxMSrRHCK1V",
+      "burnerIndex": 0,
+      "market": "BPRRF6PgyiavazeGyXUECFm75zxy99AWc7hkFTk3aN2w",
+      "marketName": "Will BTC close above $140,000 in December?",
+      "direction": "usdcToNo",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 14000000,
+      "amountIn": 14,
+      "quotedOut": 18.142716,
+      "quotedFeeUsdc": 0.28,
+      "priceBefore": 0.25925307990786634,
+      "priceAfter": 0.22864107041182508,
+      "signature": "2e4xbxk5UxMPciz5mtCX1qgt4WDnMun6hfn2CGSzNsiMgCLtbEVUuGmnmeVxfzqjp1ZTE46dNtiFVARJnf7DevQN",
+      "at": "2026-12-08 21:57:17 WITA",
+      "blockTimeApprox": "2026-12-08T13:57:17.631Z",
+      "sharesDelta": {
+        "yes": 0,
+        "no": 18.142737,
+        "usdc": -14
+      },
+      "positionAfter": {
+        "yes": 0,
+        "no": 18.142737,
+        "usdcBalance": 26.562925
+      }
+    },
+    {
+      "burner": "CcJ6qA41PdDnGhnA6JPFyayxF2ZZptMwqmxMSrRHCK1V",
+      "burnerIndex": 0,
+      "market": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
+      "marketName": "BTC",
+      "direction": "usdcToNo",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 11000000,
+      "amountIn": 11,
+      "quotedOut": 11.940963,
+      "quotedFeeUsdc": 0.22,
+      "priceBefore": 0.11445392663268716,
+      "priceAfter": 0.081373521188907,
+      "signature": "4Xg6osccR5nEgWfs2ogShq3HxatK6CALyHyuNFdzm8Arj1cqwAgBGZDcShSfteWyaguT2obGUTEtNy3o8bUzYXj6",
+      "at": "2026-12-08 21:57:23 WITA",
+      "blockTimeApprox": "2026-12-08T13:57:23.675Z",
+      "sharesDelta": {
+        "yes": 0,
+        "no": 11.940952,
+        "usdc": -11
+      },
+      "positionAfter": {
+        "yes": 0,
+        "no": 11.940952,
+        "usdcBalance": 15.562925
+      }
+    },
+    {
+      "burner": "CcJ6qA41PdDnGhnA6JPFyayxF2ZZptMwqmxMSrRHCK1V",
+      "burnerIndex": 0,
+      "market": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
+      "marketName": "Will ETH outperform SOL through Dec 20?",
+      "direction": "yesToUsdc",
+      "kind": "sell",
+      "phase": 2,
+      "amountInRaw": 13766621,
+      "amountIn": 13.766621,
+      "quotedOut": 8.287744,
+      "quotedFeeUsdc": 0.169137,
+      "priceBefore": 0.6234378235671476,
+      "priceAfter": 0.60512562636116,
+      "signature": "61oMoS469rZMXJAsfLkAfTBfZjhnhAQkPS1pQRDgyVRUGcRcmDiYzzwRB94XsSWMMxKXLX3zEjX1MjMEovESQZJd",
+      "at": "2026-12-08 21:57:30 WITA",
+      "blockTimeApprox": "2026-12-08T13:57:30.111Z",
+      "sharesDelta": {
+        "yes": -13.766621,
+        "no": 0,
+        "usdc": 8.287733
+      },
+      "positionAfter": {
+        "yes": 13.766622,
+        "no": 0,
+        "usdcBalance": 23.850658
+      }
+    },
+    {
+      "burner": "8ooJCsHWzVDJokfKixVUPdMU1pu2AggB9VqCQ4CrExuq",
+      "burnerIndex": 1,
+      "market": "DAiEepoPFTcGk5ADzvtRqrxbsLTzVaj74wLJLzV6Vif8",
+      "marketName": "Will Bitcoin dominance stay above 55% through Dec 20?",
+      "direction": "usdcToNo",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 19000000,
+      "amountIn": 19,
+      "quotedOut": 46.705725,
+      "quotedFeeUsdc": 0.38,
+      "priceBefore": 0.6353658634419925,
+      "priceAfter": 0.5667789403740213,
+      "signature": "5CWGv5GQopLCEQ55Cgm4c1mkMF7Lfyv7reySGPFVqmsPbD39g1xZ4KwcemU59GinsZckBv95pz9xAwcpo4JEAc7d",
+      "at": "2026-12-08 21:57:34 WITA",
+      "blockTimeApprox": "2026-12-08T13:57:34.245Z",
+      "sharesDelta": {
+        "yes": 0,
+        "no": 46.705706,
+        "usdc": -19
+      },
+      "positionAfter": {
+        "yes": 0,
+        "no": 46.705706,
+        "usdcBalance": 44.64
+      }
+    },
+    {
+      "burner": "8ooJCsHWzVDJokfKixVUPdMU1pu2AggB9VqCQ4CrExuq",
+      "burnerIndex": 1,
+      "market": "Qov5u1N5DkAiJoHRDhTD1FpGDohJny7uQ385KtYtFpf",
+      "marketName": "Will ETH close above $4,000 before Dec 31?",
+      "direction": "usdcToYes",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 15000000,
+      "amountIn": 15,
+      "quotedOut": 27.412248,
+      "quotedFeeUsdc": 0.3,
+      "priceBefore": 0.5000000010000096,
+      "priceAfter": 0.5723133145122385,
+      "signature": "3mVJ8NRDzPhqA2xGo9ZtA55xStNuQgoAk75DHUtH8GiLcyYzNBzLVbxPnuicdzuJ8UeH2bz6qMPXJ5fRnf6PsmjB",
+      "at": "2026-12-08 21:57:41 WITA",
+      "blockTimeApprox": "2026-12-08T13:57:41.511Z",
+      "sharesDelta": {
+        "yes": 27.412247,
+        "no": 0,
+        "usdc": -15
+      },
+      "positionAfter": {
+        "yes": 27.412247,
+        "no": 0,
+        "usdcBalance": 29.64
+      }
+    },
+    {
+      "burner": "8ooJCsHWzVDJokfKixVUPdMU1pu2AggB9VqCQ4CrExuq",
+      "burnerIndex": 1,
+      "market": "3oyiEwgv6qE8PUCcyV34B5ansX8THjs2vydfxh35wtdR",
+      "marketName": "HYPE",
+      "direction": "usdcToYes",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 12000000,
+      "amountIn": 12,
+      "quotedOut": 110.775169,
+      "quotedFeeUsdc": 0.24,
+      "priceBefore": 0.010665775892153118,
+      "priceAfter": 0.3035386689499268,
+      "signature": "3X4qthJiVrSzkwShBwt2AMXaECdYF9Q6vdN5vgL9kwEXSNpc1dmzRNLKfDsM8n7BVV4nS9pDFNeZqHhkuU7ZtmZY",
+      "at": "2026-12-08 21:57:47 WITA",
+      "blockTimeApprox": "2026-12-08T13:57:47.759Z",
+      "sharesDelta": {
+        "yes": 110.775157,
+        "no": 0,
+        "usdc": -12
+      },
+      "positionAfter": {
+        "yes": 110.775157,
+        "no": 0,
+        "usdcBalance": 17.64
+      }
+    },
+    {
+      "burner": "8ooJCsHWzVDJokfKixVUPdMU1pu2AggB9VqCQ4CrExuq",
+      "burnerIndex": 1,
+      "market": "DAiEepoPFTcGk5ADzvtRqrxbsLTzVaj74wLJLzV6Vif8",
+      "marketName": "Will Bitcoin dominance stay above 55% through Dec 20?",
+      "direction": "noToUsdc",
+      "kind": "sell",
+      "phase": 2,
+      "amountInRaw": 23352853,
+      "amountIn": 23.352853,
+      "quotedOut": 9.516456,
+      "quotedFeeUsdc": 0.194213,
+      "priceBefore": 0.5667789403740213,
+      "priceAfter": 0.601464633924125,
+      "signature": "4HheXtDSYVerYpbSibAcnDht1mCvHZ6oxAddDX4LoLS3vmfELdc7yzodbBHEeSvBv4GwUs1khD29a262WGVEj24T",
+      "at": "2026-12-08 21:57:53 WITA",
+      "blockTimeApprox": "2026-12-08T13:57:53.537Z",
+      "sharesDelta": {
+        "yes": 0,
+        "no": -23.352853,
+        "usdc": 9.516452
+      },
+      "positionAfter": {
+        "yes": 0,
+        "no": 23.352853,
+        "usdcBalance": 27.156452
+      }
+    },
+    {
+      "burner": "DrxPB3NHTZTdBpKk6JfDfdQKbu4hexgbwQkNkjmyhWBk",
+      "burnerIndex": 2,
+      "market": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
+      "marketName": "SOL",
+      "direction": "usdcToYes",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 45000000,
+      "amountIn": 45,
+      "quotedOut": 56.795555,
+      "quotedFeeUsdc": 0.9,
+      "priceBefore": 0.628771629400826,
+      "priceAfter": 0.8934778400650454,
+      "signature": "3haXgr7NsptbGAiQySCDCqc6CaAfHjffZG9XqU1PJhxNMQB1bqP9UXKjM8U2asrq6TJqKeM9hY5ZnZn16ak1itNE",
+      "at": "2026-12-08 21:58:00 WITA",
+      "blockTimeApprox": "2026-12-08T13:58:00.941Z",
+      "sharesDelta": {
+        "yes": 56.795542,
+        "no": 0,
+        "usdc": -45
+      },
+      "positionAfter": {
+        "yes": 56.795542,
+        "no": 0,
+        "usdcBalance": 145.15
+      }
+    },
+    {
+      "burner": "DrxPB3NHTZTdBpKk6JfDfdQKbu4hexgbwQkNkjmyhWBk",
+      "burnerIndex": 2,
+      "market": "JQZ278vorEvGgpneaGKseJSaQ6THUwxWzWurz1oPK4c",
+      "marketName": "Will SOL trade above $150 before Dec 31?",
+      "direction": "usdcToNo",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 40000000,
+      "amountIn": 40,
+      "quotedOut": 87.476101,
+      "quotedFeeUsdc": 0.8,
+      "priceBefore": 0.6181031138259516,
+      "priceAfter": 0.4846680820672667,
+      "signature": "4vVxNhXnGrERfFEf85EnLDVDChgELoqD6hs5ZwnmjQP2rFqM1CA9i15m6Dr2hXgVyEuefw6BPzGJ4giZAFKmUDYZ",
+      "at": "2026-12-08 21:58:07 WITA",
+      "blockTimeApprox": "2026-12-08T13:58:07.078Z",
+      "sharesDelta": {
+        "yes": 0,
+        "no": 87.476088,
+        "usdc": -40
+      },
+      "positionAfter": {
+        "yes": 0,
+        "no": 87.476088,
+        "usdcBalance": 105.15
+      }
+    },
+    {
+      "burner": "DrxPB3NHTZTdBpKk6JfDfdQKbu4hexgbwQkNkjmyhWBk",
+      "burnerIndex": 2,
+      "market": "HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y",
+      "marketName": "Will SOL close above $120 before Dec 25?",
+      "direction": "usdcToYes",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 35000000,
+      "amountIn": 35,
+      "quotedOut": 55.462589,
+      "quotedFeeUsdc": 0.7,
+      "priceBefore": 0.5866377908828047,
+      "priceAfter": 0.6497073832706655,
+      "signature": "3QJ4i26DvfxJWtirXJdYiMmADwsq232qPoHL12vav4B2TzHnmsLrSKFot3kYXo1fvS8XAizU3tHReWRpJJsJx5fw",
+      "at": "2026-12-08 21:58:13 WITA",
+      "blockTimeApprox": "2026-12-08T13:58:13.355Z",
+      "sharesDelta": {
+        "yes": 55.462571,
+        "no": 0,
+        "usdc": -35
+      },
+      "positionAfter": {
+        "yes": 55.462571,
+        "no": 0,
+        "usdcBalance": 70.15
+      }
+    },
+    {
+      "burner": "DrxPB3NHTZTdBpKk6JfDfdQKbu4hexgbwQkNkjmyhWBk",
+      "burnerIndex": 2,
+      "market": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
+      "marketName": "SOL",
+      "direction": "yesToUsdc",
+      "kind": "sell",
+      "phase": 2,
+      "amountInRaw": 28397771,
+      "amountIn": 28.397771,
+      "quotedOut": 23.463244,
+      "quotedFeeUsdc": 0.478841,
+      "priceBefore": 0.8934778400650453,
+      "priceAfter": 0.7843349577311534,
+      "signature": "d9rmvHipCPPMq8iND6Mf8pUo7mG4bTDNrHDjYXbrojrHzVG4qc3AsAd1CCTFg8gSPRGSB817iga7JxDDCFr7t76",
+      "at": "2026-12-08 21:58:17 WITA",
+      "blockTimeApprox": "2026-12-08T13:58:17.781Z",
+      "sharesDelta": {
+        "yes": -28.397771,
+        "no": 0,
+        "usdc": 23.463242
+      },
+      "positionAfter": {
+        "yes": 28.397771,
+        "no": 0,
+        "usdcBalance": 93.613242
+      }
+    },
+    {
+      "burner": "97NqX9TL3EN94HbpAFT9bYn6e3qhaTfKCB63f57notKm",
+      "burnerIndex": 3,
+      "market": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
+      "marketName": "ETH",
+      "direction": "usdcToNo",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 32000000,
+      "amountIn": 32,
+      "quotedOut": 38.104645,
+      "quotedFeeUsdc": 0.64,
+      "priceBefore": 0.26305888780989467,
+      "priceAfter": 0.10584593188301056,
+      "signature": "2rp3qRKNUrTzoeGnAevKiUAheZ4mpkQDvcDngTjrQeM2NTjpQmkkZADyT7Gi4NMjpQTGxxQKnMdHgga2bVfRrHSu",
+      "at": "2026-12-08 21:58:21 WITA",
+      "blockTimeApprox": "2026-12-08T13:58:21.210Z",
+      "sharesDelta": {
+        "yes": 0,
+        "no": 38.104639,
+        "usdc": -32
+      },
+      "positionAfter": {
+        "yes": 0,
+        "no": 38.104639,
+        "usdcBalance": 76
+      }
+    },
+    {
+      "burner": "97NqX9TL3EN94HbpAFT9bYn6e3qhaTfKCB63f57notKm",
+      "burnerIndex": 3,
+      "market": "BPRRF6PgyiavazeGyXUECFm75zxy99AWc7hkFTk3aN2w",
+      "marketName": "Will BTC close above $140,000 in December?",
+      "direction": "usdcToYes",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 27000000,
+      "amountIn": 27,
+      "quotedOut": 86.373936,
+      "quotedFeeUsdc": 0.54,
+      "priceBefore": 0.22864107041182513,
+      "priceAfter": 0.39039603012358803,
+      "signature": "5tyEVfCeuNPTc3D6etb9HvgC3bGpNVTqXWEH4NePMpdMG9AfBrAPoknFLWU23SHUcrLyv7fuEPzb3DzyJhFUcnBD",
+      "at": "2026-12-08 21:58:27 WITA",
+      "blockTimeApprox": "2026-12-08T13:58:27.392Z",
+      "sharesDelta": {
+        "yes": 86.373946,
+        "no": 0,
+        "usdc": -27
+      },
+      "positionAfter": {
+        "yes": 86.373946,
+        "no": 20.343095,
+        "usdcBalance": 49
+      }
+    },
+    {
+      "burner": "97NqX9TL3EN94HbpAFT9bYn6e3qhaTfKCB63f57notKm",
+      "burnerIndex": 3,
+      "market": "7MHTreDCKWSUKFZh3c6VrPW4GhJU3gKasDCcsCBkgCZn",
+      "marketName": "Will BTC trade above $130,000 before Dec 25?",
+      "direction": "usdcToNo",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 21000000,
+      "amountIn": 21,
+      "quotedOut": 36.010736,
+      "quotedFeeUsdc": 0.42,
+      "priceBefore": 0.4522630133841351,
+      "priceAfter": 0.4049159218603457,
+      "signature": "5otUHYp2r5Dq39qRGZzZUxctJ1FqVCuy1wj6m39Zhxsr5MUvKzan82CZuRk2EiNzx2N2oM9Nnpyj2BeyRRtBKi5C",
+      "at": "2026-12-08 21:58:32 WITA",
+      "blockTimeApprox": "2026-12-08T13:58:32.703Z",
+      "sharesDelta": {
+        "yes": 0,
+        "no": 36.010731,
+        "usdc": -21
+      },
+      "positionAfter": {
+        "yes": 0,
+        "no": 36.010731,
+        "usdcBalance": 28
+      }
+    },
+    {
+      "burner": "97NqX9TL3EN94HbpAFT9bYn6e3qhaTfKCB63f57notKm",
+      "burnerIndex": 3,
+      "market": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
+      "marketName": "ETH",
+      "direction": "noToUsdc",
+      "kind": "sell",
+      "phase": 2,
+      "amountInRaw": 19052319,
+      "amountIn": 19.052319,
+      "quotedOut": 16.100952,
+      "quotedFeeUsdc": 0.32859,
+      "priceBefore": 0.10584593188301056,
+      "priceAfter": 0.17324144911856276,
+      "signature": "3rVYzvmUXfZtne5b7SX6DsmrAhna7VuCoV6fQP9oz5x4HSntkHdXaVJdJWzCyiXakX4BvfdgistCiQA3WzBqtzP9",
+      "at": "2026-12-08 21:58:39 WITA",
+      "blockTimeApprox": "2026-12-08T13:58:39.788Z",
+      "sharesDelta": {
+        "yes": 0,
+        "no": -19.052319,
+        "usdc": 16.100947
+      },
+      "positionAfter": {
+        "yes": 0,
+        "no": 19.05232,
+        "usdcBalance": 44.100947
+      }
+    },
+    {
+      "burner": "79Gik1MkHckwWpUFx3Ni3H7ZT9sPE3NAKrLvF3NyV5Ln",
+      "burnerIndex": 4,
+      "market": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
+      "marketName": "BTC",
+      "direction": "usdcToYes",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 32000000,
+      "amountIn": 32,
+      "quotedOut": 102.679519,
+      "quotedFeeUsdc": 0.64,
+      "priceBefore": 0.081373521188907,
+      "priceAfter": 0.6030694842109079,
+      "signature": "5WtcwqH4XRTty251doGiQXrB3oGhmPuvpeJQtKiCQJW6DGkTx6KN9AHytBAFGbrAbaBSfkUAhKjrfC4oYyYRCtb9",
+      "at": "2026-12-08 21:58:45 WITA",
+      "blockTimeApprox": "2026-12-08T13:58:45.722Z",
+      "sharesDelta": {
+        "yes": 102.679472,
+        "no": 0,
+        "usdc": -32
+      },
+      "positionAfter": {
+        "yes": 102.679472,
+        "no": 0,
+        "usdcBalance": 76.876954
+      }
+    },
+    {
+      "burner": "79Gik1MkHckwWpUFx3Ni3H7ZT9sPE3NAKrLvF3NyV5Ln",
+      "burnerIndex": 4,
+      "market": "Qov5u1N5DkAiJoHRDhTD1FpGDohJny7uQ385KtYtFpf",
+      "marketName": "Will ETH close above $4,000 before Dec 31?",
+      "direction": "usdcToNo",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 27000000,
+      "amountIn": 27,
+      "quotedOut": 53.154156,
+      "quotedFeeUsdc": 0.54,
+      "priceBefore": 0.5723133145122385,
+      "priceAfter": 0.4320461796435888,
+      "signature": "nbY6tHj9U1DwB941Jc74WSUypd1nAUbQiYJ4gSXwowoHt7uPLaH6ti3gFjvi7XZo2zW2qiK2Uom9VQTRfgTJBLf",
+      "at": "2026-12-08 21:58:52 WITA",
+      "blockTimeApprox": "2026-12-08T13:58:52.687Z",
+      "sharesDelta": {
+        "yes": 0,
+        "no": 53.154152,
+        "usdc": -27
+      },
+      "positionAfter": {
+        "yes": 0,
+        "no": 53.154152,
+        "usdcBalance": 49.876954
+      }
+    },
+    {
+      "burner": "79Gik1MkHckwWpUFx3Ni3H7ZT9sPE3NAKrLvF3NyV5Ln",
+      "burnerIndex": 4,
+      "market": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
+      "marketName": "Will ETH outperform SOL through Dec 20?",
+      "direction": "usdcToYes",
+      "kind": "buy",
+      "phase": 2,
+      "amountInRaw": 21000000,
+      "amountIn": 21,
+      "quotedOut": 32.830051,
+      "quotedFeeUsdc": 0.42,
+      "priceBefore": 0.6051256263611604,
+      "priceAfter": 0.6483378779534191,
+      "signature": "5GV2TSvdrryWY4UpZ37Yoz7Z389m5RRwFbCMVM375kGRhT5TRasn9acceoBj9SiGNWjYDyiUTL8H5eE5hhmFfPtH",
+      "at": "2026-12-08 21:58:57 WITA",
+      "blockTimeApprox": "2026-12-08T13:58:57.960Z",
+      "sharesDelta": {
+        "yes": 32.830033,
+        "no": 0,
+        "usdc": -21
+      },
+      "positionAfter": {
+        "yes": 32.830033,
+        "no": 0,
+        "usdcBalance": 28.876954
+      }
+    },
+    {
+      "burner": "79Gik1MkHckwWpUFx3Ni3H7ZT9sPE3NAKrLvF3NyV5Ln",
+      "burnerIndex": 4,
+      "market": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
+      "marketName": "BTC",
+      "direction": "yesToUsdc",
+      "kind": "sell",
+      "phase": 2,
+      "amountInRaw": 51339736,
+      "amountIn": 51.339736,
+      "quotedOut": 22.18205,
+      "quotedFeeUsdc": 0.452694,
+      "priceBefore": 0.6030694842109079,
+      "priceAfter": 0.2852545765494832,
+      "signature": "4T9HnHapaBKbUwnsnjPTY4dCwQWCh2QdqoJUiwx9qsBfkzLdRZxNhY9aUF6GGQHhSJWgcvHqRr2uhiNGfmf7r58Q",
+      "at": "2026-12-08 21:59:04 WITA",
+      "blockTimeApprox": "2026-12-08T13:59:04.761Z",
+      "sharesDelta": {
+        "yes": -51.339736,
+        "no": 0,
+        "usdc": 22.182044
+      },
+      "positionAfter": {
+        "yes": 51.339736,
+        "no": 0,
+        "usdcBalance": 51.058998
+      }
     }
   ],
   "failures": [
@@ -1178,89 +1972,89 @@
     }
   ],
   "after": {
-    "label": "after",
-    "at": "2026-12-08 21:54:58 WITA",
+    "label": "after-phase2",
+    "at": "2026-12-08 22:00:02 WITA",
     "httpStatus": {
       "featured": 200,
       "full": 200
     },
     "stats": {
-      "liveCount": 1987,
-      "totalLiquidity": 328148.2689250004,
-      "totalShares": 162848.04849500005,
-      "resolvedCount": 11597
+      "liveCount": 1988,
+      "totalLiquidity": 314068.1645280003,
+      "totalShares": 163719.8182640001,
+      "resolvedCount": 11606
     },
     "featuredCount": 8,
     "featured": [
       {
         "pda": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
         "name": "Will ETH outperform SOL through Dec 20?",
-        "price": 0.5865785040069544,
-        "liquidityUsdc": 179.4,
-        "shares": 53.243043,
+        "price": 0.6483378779534191,
+        "liquidityUsdc": 208.18313,
+        "shares": 99.839698,
         "endTs": 1797767803,
         "status": "live"
       },
       {
         "pda": "DAiEepoPFTcGk5ADzvtRqrxbsLTzVaj74wLJLzV6Vif8",
         "name": "Will Bitcoin dominance stay above 55% through Dec 20?",
-        "price": 0.6353658634419925,
-        "liquidityUsdc": 248,
-        "shares": 184.834182,
+        "price": 0.601464633924125,
+        "liquidityUsdc": 256.909335,
+        "shares": 208.18703499999998,
         "endTs": 1797767809,
         "status": "live"
       },
       {
         "pda": "HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y",
         "name": "Will SOL close above $120 before Dec 25?",
-        "price": 0.5866377908828047,
-        "liquidityUsdc": 273.133751,
-        "shares": 145.953629,
+        "price": 0.6497073832706655,
+        "liquidityUsdc": 307.433751,
+        "shares": 201.4162,
         "endTs": 1798113390,
         "status": "live"
       },
       {
         "pda": "7MHTreDCKWSUKFZh3c6VrPW4GhJU3gKasDCcsCBkgCZn",
         "name": "Will BTC trade above $130,000 before Dec 25?",
-        "price": 0.4522630133841351,
-        "liquidityUsdc": 262.72,
-        "shares": 134.027512,
+        "price": 0.4049159218603457,
+        "liquidityUsdc": 283.3,
+        "shares": 170.038243,
         "endTs": 1798113397,
         "status": "live"
       },
       {
         "pda": "3oyiEwgv6qE8PUCcyV34B5ansX8THjs2vydfxh35wtdR",
         "name": "HYPE",
-        "price": 0.010665775892153118,
-        "liquidityUsdc": 153.078501,
-        "shares": 102.41535,
+        "price": 0.3035386689499268,
+        "liquidityUsdc": 164.838501,
+        "shares": 213.19050700000003,
         "endTs": 1798113419,
         "status": "live"
       },
       {
         "pda": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
         "name": "SOL",
-        "price": 0.628771629400826,
-        "liquidityUsdc": 144.646108,
-        "shares": 178.450374,
+        "price": 0.7843349577311534,
+        "liquidityUsdc": 164.804025,
+        "shares": 206.84814500000002,
         "endTs": 1798113419,
         "status": "live"
       },
       {
         "pda": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
         "name": "ETH",
-        "price": 0.2630588878098946,
-        "liquidityUsdc": 106.158831,
-        "shares": 95.224627,
+        "price": 0.17324144911856276,
+        "liquidityUsdc": 121.089294,
+        "shares": 114.276947,
         "endTs": 1798113419,
         "status": "live"
       },
       {
         "pda": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
         "name": "BTC",
-        "price": 0.11445392663268716,
-        "liquidityUsdc": 110.70579,
-        "shares": 81.110904,
+        "price": 0.2852545765494832,
+        "liquidityUsdc": 130.211052,
+        "shares": 144.391592,
         "endTs": 1798113419,
         "status": "live"
       }
@@ -1310,7 +2104,7 @@
       {
         "pda": "DsKzr3G9uXVAcjasjMkBFCq61hxiQWRkogctA3mgYCF2",
         "name": "SOL > $67 on Dec 11 20:00 UTC",
-        "price": 0.060818128520278236,
+        "price": 0.06081812852027835,
         "liquidityUsdc": 8253.085559,
         "shares": 5868.026688,
         "featured": false
@@ -1334,7 +2128,7 @@
       {
         "pda": "Earj3ksEXidnoehR3mNQwXGpUfCgJdanZznt3uhJHjJ8",
         "name": "Gold > $3,650 on Dec 14 20:00 UTC",
-        "price": 0.8322139672175816,
+        "price": 0.8322139672175817,
         "liquidityUsdc": 6791.67297,
         "shares": 2356.390745,
         "featured": false
@@ -1369,93 +2163,261 @@
         "pda": "HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y",
         "name": "Will SOL close above $120 before Dec 25?",
         "httpStatus": 200,
-        "price": 0.5866377908828047,
-        "liquidityUsdc": 273.133751,
-        "shares": 145.953629,
-        "tradesListedByApi": 0,
-        "ourTradesInApiList": 0
+        "price": 0.6497073832706655,
+        "liquidityUsdc": 307.433751,
+        "shares": 201.4162,
+        "tradesListedByApi": 5,
+        "ourTradesInApiList": 4,
+        "ourTradesTotalOnMarket": 4
       },
       {
         "pda": "DAiEepoPFTcGk5ADzvtRqrxbsLTzVaj74wLJLzV6Vif8",
         "name": "Will Bitcoin dominance stay above 55% through Dec 20?",
         "httpStatus": 200,
-        "price": 0.6353658634419925,
-        "liquidityUsdc": 248,
-        "shares": 184.834182,
+        "price": 0.601464633924125,
+        "liquidityUsdc": 256.909335,
+        "shares": 208.18703499999998,
         "tradesListedByApi": 0,
-        "ourTradesInApiList": 0
+        "ourTradesInApiList": 0,
+        "ourTradesTotalOnMarket": 4
       },
       {
         "pda": "JQZ278vorEvGgpneaGKseJSaQ6THUwxWzWurz1oPK4c",
         "name": "Will SOL trade above $150 before Dec 31?",
         "httpStatus": 200,
-        "price": 0.6181031138259518,
-        "liquidityUsdc": 178.8,
-        "shares": 109.994966,
+        "price": 0.4846680820672667,
+        "liquidityUsdc": 218,
+        "shares": 197.471054,
         "tradesListedByApi": 0,
-        "ourTradesInApiList": 0
+        "ourTradesInApiList": 0,
+        "ourTradesTotalOnMarket": 3
       },
       {
         "pda": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
         "name": "ETH",
         "httpStatus": 200,
-        "price": 0.26305888780989467,
-        "liquidityUsdc": 106.158831,
-        "shares": 95.224627,
+        "price": 0.17324144911856276,
+        "liquidityUsdc": 121.089294,
+        "shares": 114.276947,
         "tradesListedByApi": 0,
-        "ourTradesInApiList": 0
+        "ourTradesInApiList": 0,
+        "ourTradesTotalOnMarket": 3
       },
       {
         "pda": "7MHTreDCKWSUKFZh3c6VrPW4GhJU3gKasDCcsCBkgCZn",
         "name": "Will BTC trade above $130,000 before Dec 25?",
         "httpStatus": 200,
-        "price": 0.4522630133841351,
-        "liquidityUsdc": 262.72,
-        "shares": 134.027512,
-        "tradesListedByApi": 3,
-        "ourTradesInApiList": 2
+        "price": 0.4049159218603457,
+        "liquidityUsdc": 283.3,
+        "shares": 170.038243,
+        "tradesListedByApi": 0,
+        "ourTradesInApiList": 0,
+        "ourTradesTotalOnMarket": 3
       },
       {
         "pda": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
         "name": "SOL",
         "httpStatus": 200,
-        "price": 0.628771629400826,
-        "liquidityUsdc": 144.646108,
-        "shares": 178.450374,
+        "price": 0.7843349577311534,
+        "liquidityUsdc": 164.804025,
+        "shares": 206.84814500000002,
         "tradesListedByApi": 0,
-        "ourTradesInApiList": 0
+        "ourTradesInApiList": 0,
+        "ourTradesTotalOnMarket": 5
       },
       {
         "pda": "BPRRF6PgyiavazeGyXUECFm75zxy99AWc7hkFTk3aN2w",
         "name": "Will BTC close above $140,000 in December?",
         "httpStatus": 200,
-        "price": 0.2592530799078663,
-        "liquidityUsdc": 149,
-        "shares": 72.87004,
+        "price": 0.39039603012358803,
+        "liquidityUsdc": 189.18,
+        "shares": 177.38672300000002,
         "tradesListedByApi": 0,
-        "ourTradesInApiList": 0
+        "ourTradesInApiList": 0,
+        "ourTradesTotalOnMarket": 4
       },
       {
         "pda": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
         "name": "BTC",
         "httpStatus": 200,
-        "price": 0.11445392663268716,
-        "liquidityUsdc": 110.70579,
-        "shares": 81.110904,
+        "price": 0.2852545765494832,
+        "liquidityUsdc": 130.211052,
+        "shares": 144.391592,
         "tradesListedByApi": 0,
-        "ourTradesInApiList": 0
+        "ourTradesInApiList": 0,
+        "ourTradesTotalOnMarket": 4
       },
       {
         "pda": "3oyiEwgv6qE8PUCcyV34B5ansX8THjs2vydfxh35wtdR",
         "name": "HYPE",
         "httpStatus": 200,
-        "price": 0.010665775892153118,
-        "liquidityUsdc": 153.078501,
-        "shares": 102.41535,
+        "price": 0.3035386689499268,
+        "liquidityUsdc": 164.838501,
+        "shares": 213.19050700000003,
         "tradesListedByApi": 0,
-        "ourTradesInApiList": 0
+        "ourTradesInApiList": 0,
+        "ourTradesTotalOnMarket": 2
+      },
+      {
+        "pda": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
+        "name": "Will ETH outperform SOL through Dec 20?",
+        "httpStatus": 200,
+        "price": 0.6483378779534191,
+        "liquidityUsdc": 208.18313,
+        "shares": 99.839698,
+        "tradesListedByApi": 6,
+        "ourTradesInApiList": 3,
+        "ourTradesTotalOnMarket": 3
+      },
+      {
+        "pda": "Qov5u1N5DkAiJoHRDhTD1FpGDohJny7uQ385KtYtFpf",
+        "name": null,
+        "httpStatus": 502,
+        "price": null,
+        "liquidityUsdc": null,
+        "shares": null,
+        "tradesListedByApi": null,
+        "ourTradesInApiList": null,
+        "ourTradesTotalOnMarket": 2
       }
-    ]
+    ],
+    "detailRecheck": {
+      "at": "2026-12-08 22:03:59 WITA",
+      "markets": [
+        {
+          "pda": "HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y",
+          "name": "Will SOL close above $120 before Dec 25?",
+          "httpStatus": 200,
+          "price": 0.6497073832706655,
+          "liquidityUsdc": 307.433751,
+          "shares": 201.4162,
+          "tradesListedByApi": 0,
+          "ourTradesInApiList": 0,
+          "ourTradesTotalOnMarket": 4,
+          "error": null
+        },
+        {
+          "pda": "DAiEepoPFTcGk5ADzvtRqrxbsLTzVaj74wLJLzV6Vif8",
+          "name": "Will Bitcoin dominance stay above 55% through Dec 20?",
+          "httpStatus": 200,
+          "price": 0.601464633924125,
+          "liquidityUsdc": 256.909335,
+          "shares": 208.18703499999998,
+          "tradesListedByApi": 5,
+          "ourTradesInApiList": 4,
+          "ourTradesTotalOnMarket": 4,
+          "error": null
+        },
+        {
+          "pda": "JQZ278vorEvGgpneaGKseJSaQ6THUwxWzWurz1oPK4c",
+          "name": "Will SOL trade above $150 before Dec 31?",
+          "httpStatus": 200,
+          "price": 0.4846680820672667,
+          "liquidityUsdc": 218,
+          "shares": 197.471054,
+          "tradesListedByApi": 0,
+          "ourTradesInApiList": 0,
+          "ourTradesTotalOnMarket": 3,
+          "error": null
+        },
+        {
+          "pda": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
+          "name": "ETH",
+          "httpStatus": 200,
+          "price": 0.17324144911856276,
+          "liquidityUsdc": 121.089294,
+          "shares": 114.276947,
+          "tradesListedByApi": 0,
+          "ourTradesInApiList": 0,
+          "ourTradesTotalOnMarket": 3,
+          "error": null
+        },
+        {
+          "pda": "7MHTreDCKWSUKFZh3c6VrPW4GhJU3gKasDCcsCBkgCZn",
+          "name": "Will BTC trade above $130,000 before Dec 25?",
+          "httpStatus": 200,
+          "price": 0.4049159218603457,
+          "liquidityUsdc": 283.3,
+          "shares": 170.038243,
+          "tradesListedByApi": 0,
+          "ourTradesInApiList": 0,
+          "ourTradesTotalOnMarket": 3,
+          "error": null
+        },
+        {
+          "pda": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
+          "name": "SOL",
+          "httpStatus": 200,
+          "price": 0.7843349577311534,
+          "liquidityUsdc": 164.804025,
+          "shares": 206.84814500000002,
+          "tradesListedByApi": 0,
+          "ourTradesInApiList": 0,
+          "ourTradesTotalOnMarket": 5,
+          "error": null
+        },
+        {
+          "pda": "BPRRF6PgyiavazeGyXUECFm75zxy99AWc7hkFTk3aN2w",
+          "name": null,
+          "httpStatus": 502,
+          "price": null,
+          "liquidityUsdc": null,
+          "shares": null,
+          "tradesListedByApi": null,
+          "ourTradesInApiList": null,
+          "ourTradesTotalOnMarket": 4,
+          "error": "failed to load market"
+        },
+        {
+          "pda": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
+          "name": null,
+          "httpStatus": 502,
+          "price": null,
+          "liquidityUsdc": null,
+          "shares": null,
+          "tradesListedByApi": null,
+          "ourTradesInApiList": null,
+          "ourTradesTotalOnMarket": 4,
+          "error": "failed to load market"
+        },
+        {
+          "pda": "3oyiEwgv6qE8PUCcyV34B5ansX8THjs2vydfxh35wtdR",
+          "name": null,
+          "httpStatus": 502,
+          "price": null,
+          "liquidityUsdc": null,
+          "shares": null,
+          "tradesListedByApi": null,
+          "ourTradesInApiList": null,
+          "ourTradesTotalOnMarket": 2,
+          "error": "failed to load market"
+        },
+        {
+          "pda": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
+          "name": "Will ETH outperform SOL through Dec 20?",
+          "httpStatus": 200,
+          "price": 0.6304118458982202,
+          "liquidityUsdc": 199.380752,
+          "shares": 86.073076,
+          "tradesListedByApi": 0,
+          "ourTradesInApiList": 0,
+          "ourTradesTotalOnMarket": 3,
+          "error": null
+        },
+        {
+          "pda": "Qov5u1N5DkAiJoHRDhTD1FpGDohJny7uQ385KtYtFpf",
+          "name": "Will ETH close above $4,000 before Dec 31?",
+          "httpStatus": 200,
+          "price": 0.4320461796435888,
+          "liquidityUsdc": 101.16,
+          "shares": 80.566399,
+          "tradesListedByApi": 2,
+          "ourTradesInApiList": 2,
+          "ourTradesTotalOnMarket": 2,
+          "error": null
+        }
+      ]
+    }
   },
   "txVerification": [
     {
@@ -1536,22 +2498,80 @@
       "slot": 530843441,
       "err": null,
       "feeLamports": 5000
+    },
+    {
+      "signature": "42PM4zhoN4qRBZhKVuomQ9egwuXJUzs8hEprLQf9PLZCEwPc73PLDYRUqAmsUhy9GiXNRyTCYkDF1kJjCWi7YRqs",
+      "phase": 2,
+      "found": true,
+      "slot": 530844761,
+      "blockTime": "2026-12-08T13:57:13.000Z",
+      "err": null,
+      "feeLamports": 5000,
+      "confirmation": "confirmed-or-finalized"
+    },
+    {
+      "signature": "3QJ4i26DvfxJWtirXJdYiMmADwsq232qPoHL12vav4B2TzHnmsLrSKFot3kYXo1fvS8XAizU3tHReWRpJJsJx5fw",
+      "phase": 2,
+      "found": true,
+      "slot": 530845018,
+      "blockTime": "2026-12-08T13:58:15.000Z",
+      "err": null,
+      "feeLamports": 5000,
+      "confirmation": "confirmed-or-finalized"
+    },
+    {
+      "signature": "4T9HnHapaBKbUwnsnjPTY4dCwQWCh2QdqoJUiwx9qsBfkzLdRZxNhY9aUF6GGQHhSJWgcvHqRr2uhiNGfmf7r58Q",
+      "phase": 2,
+      "found": true,
+      "slot": 530845234,
+      "blockTime": "2026-12-08T13:59:06.000Z",
+      "err": null,
+      "feeLamports": 5000,
+      "confirmation": "confirmed-or-finalized"
+    },
+    {
+      "kind": "createMarket",
+      "phase": 2,
+      "signature": "JmLGG5uPVQbcE4Pr52FNad2qV4fy7PbXCoJUi6uRAFYcXXMh1ugAnk3Zy6Cb5vSDxB8ZHpK7Q4BbnqsJvmr7Hek",
+      "found": true,
+      "slot": 530844738,
+      "err": null,
+      "feeLamports": 5000
     }
   ],
   "aggregates": {
     "burnerWalletsCreated": 8,
     "burnersFundedWithAtLeast100Musdc": 5,
-    "tradesExecuted": 17,
-    "buys": 15,
-    "sells": 2,
-    "buyVolumeMusdc": 469,
-    "sellProceedsMusdcMeasured": 25.839879,
-    "totalVolumeMusdc": 494.839879,
-    "quotedFeesMusdcTotal": 9.907343000000003,
-    "marketsTouched": 9,
-    "marketsCreated": 2,
-    "creatorDepositsMusdc": 220,
+    "burnersThatTraded": 5,
+    "tradesExecuted": 37,
+    "buys": 30,
+    "sells": 7,
+    "buyVolumeMusdc": 837,
+    "sellProceedsMusdcMeasured": 105.390297,
+    "totalVolumeMusdc": 942.390297,
+    "quotedFeesMusdcTotal": 18.890818000000007,
+    "marketsTouched": 11,
+    "marketsCreated": 3,
+    "creatorDepositsMusdc": 280,
     "failures": 21
   },
-  "finishedAt": "2026-12-08 21:56:07 WITA"
+  "finishedAt": "2026-12-08 22:01:45 WITA",
+  "phase2": {
+    "startedAt": "2026-12-08 21:56:50 WITA",
+    "note": "Phase 1 hit the pm-AMM faucet daily cap (upstream 429). The app fallback starter-drip funded burners 0-4 (250 mUSDC each); burners 5-7 received 0 mUSDC (builder 500 mUSDC reserve guard) and burner 2 received 0 SOL (gas drip returned null). Phase 2 retries the production faucet for starved burners and trades adaptively from live balances.",
+    "builderFaucetAttempt": {
+      "httpStatus": 200,
+      "faucetStatus": 429,
+      "faucetBody": {
+        "error": "The faucet hit its daily cap — try again in 5 h"
+      },
+      "balancesReported": {
+        "owner": "EhqsvV2UzaGDMBNhTfpYnHSBH29k3h5RAEBabWj1oKEz",
+        "sol": 3.02075825,
+        "usdc": 458.150222
+      },
+      "at": "2026-12-08 21:57:04 WITA"
+    },
+    "finishedAt": "2026-12-08 22:01:45 WITA"
+  }
 }
