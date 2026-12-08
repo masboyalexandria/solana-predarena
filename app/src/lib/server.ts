@@ -375,7 +375,7 @@ async function loadTrades(dto: MarketDTO): Promise<TradePoint[]> {
   const conn = getConnection();
   const sigs = await rpcRetry(
     () => conn.getSignaturesForAddress(new PublicKey(dto.pda), { limit: 24 }, "confirmed"),
-    2,
+    3,
   );
   const ok = sigs.filter((s) => !s.err && s.blockTime && s.blockTime < dto.endTs);
   if (ok.length === 0) return [];
@@ -385,8 +385,8 @@ async function loadTrades(dto: MarketDTO): Promise<TradePoint[]> {
   // surviving batches keep their tx↔signature alignment.
   const txs: Awaited<ReturnType<typeof conn.getParsedTransactions>> = [];
   let degraded = false;
-  for (let i = 0; i < ok.length; i += 6) {
-    const chunk = ok.slice(i, i + 6);
+  for (let i = 0; i < ok.length; i += 5) {
+    const chunk = ok.slice(i, i + 5);
     try {
       txs.push(
         ...(await rpcRetry(
@@ -395,14 +395,14 @@ async function loadTrades(dto: MarketDTO): Promise<TradePoint[]> {
               chunk.map((s) => s.signature),
               { maxSupportedTransactionVersion: 0, commitment: "confirmed" },
             ),
-          3,
+          4,
         )),
       );
     } catch {
       degraded = true;
       txs.push(...chunk.map(() => null));
     }
-    if (i + 6 < ok.length) await new Promise((r) => setTimeout(r, 400));
+    if (i + 5 < ok.length) await new Promise((r) => setTimeout(r, 500));
   }
   // A partially-failed read must not be cached as if it were the real
   // trade history (it made markets with confirmed trades list none for
@@ -513,8 +513,11 @@ export async function getMarketDetail(pda: string): Promise<MarketDetailDTO | nu
 async function buildDetail(dto: MarketDTO, acc?: MarketAccount): Promise<MarketDetailDTO> {
   // Trades (signature history) and group legs are independent reads —
   // run them concurrently instead of serially.
-  const tradesP = cached(`trades:${dto.pda}`, 45_000, () =>
-    loadTrades(dto).catch(() => [] as TradePoint[]),
+  // No catch inside the cached loader: a degraded trades read must
+  // reject so cached() stores nothing and the next request retries.
+  // The catch lives at the await site, degrading only this response.
+  const tradesP = cached(`trades:${dto.pda}`, 45_000, () => loadTrades(dto)).catch(
+    () => [] as TradePoint[],
   );
   const groupP = loadGroup(dto, acc);
   const [trades, group] = await Promise.all([tradesP, groupP]);
