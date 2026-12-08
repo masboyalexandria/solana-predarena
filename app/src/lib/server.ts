@@ -646,10 +646,14 @@ export async function getPortfolio(owner: string): Promise<PositionDTO[]> {
   return cached(`portfolio:${owner}`, 10_000, async () => {
     const conn = getConnection();
     const idx = await getMarketIndex();
-    const resp = await conn.getParsedTokenAccountsByOwner(
-      new PublicKey(owner),
-      { programId: new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA") },
-      "confirmed",
+    const resp = await rpcRetry(
+      () =>
+        conn.getParsedTokenAccountsByOwner(
+          new PublicKey(owner),
+          { programId: new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA") },
+          "confirmed",
+        ),
+      3,
     );
     const perMarket = new Map<string, { dto: MarketDTO; yes: number; no: number }>();
     for (const { account } of resp.value) {

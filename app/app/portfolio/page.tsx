@@ -24,19 +24,30 @@ export default function PortfolioPage() {
   const load = useCallback(async () => {
     if (!w.publicKey) return;
     setLoading(true);
-    try {
-      const res = await fetch(`/api/portfolio?owner=${w.publicKey.toBase58()}`, {
-        cache: "no-store",
-      });
-      const json = (await res.json()) as { positions?: PositionDTO[]; error?: string };
-      if (!res.ok) throw new Error(json.error ?? "Failed to load portfolio");
-      setPositions(json.positions ?? []);
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load portfolio");
-    } finally {
-      setLoading(false);
+    // The portfolio read can transiently fail on a cold serverless
+    // instance (index build + rate-limited RPC). Retry with backoff
+    // before surfacing the error state; only a persistent failure
+    // shows the honest error.
+    let lastErr: unknown = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await fetch(`/api/portfolio?owner=${w.publicKey.toBase58()}`, {
+          cache: "no-store",
+        });
+        const json = (await res.json()) as { positions?: PositionDTO[]; error?: string };
+        if (!res.ok) throw new Error(json.error ?? "Failed to load portfolio");
+        setPositions(json.positions ?? []);
+        setError(null);
+        setLoading(false);
+        return;
+      } catch (e) {
+        lastErr = e;
+        if (attempt < 2)
+          await new Promise((r) => setTimeout(r, attempt === 0 ? 1_000 : 2_500));
+      }
     }
+    setError(lastErr instanceof Error ? lastErr.message : "Failed to load portfolio");
+    setLoading(false);
   }, [w.publicKey]);
 
   useEffect(() => {
