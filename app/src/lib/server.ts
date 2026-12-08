@@ -696,8 +696,8 @@ export async function getBalances(owner: string, fresh = false): Promise<Balance
     const conn = getConnection();
     const pk = new PublicKey(owner);
     const [lamports, tokenResp] = await Promise.all([
-      conn.getBalance(pk, "confirmed"),
-      conn.getParsedTokenAccountsByOwner(pk, { mint: USDC_MINT }, "confirmed"),
+      rpcRetry(() => conn.getBalance(pk, "confirmed")),
+      rpcRetry(() => conn.getParsedTokenAccountsByOwner(pk, { mint: USDC_MINT }, "confirmed")),
     ]);
     let usdc = 0;
     for (const { account } of tokenResp.value) {
