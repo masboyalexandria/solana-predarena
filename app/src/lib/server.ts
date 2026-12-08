@@ -384,6 +384,7 @@ async function loadTrades(dto: MarketDTO): Promise<TradePoint[]> {
   // from shared egress IPs) and degrade a failed batch to nulls so the
   // surviving batches keep their tx↔signature alignment.
   const txs: Awaited<ReturnType<typeof conn.getParsedTransactions>> = [];
+  let degraded = false;
   for (let i = 0; i < ok.length; i += 6) {
     const chunk = ok.slice(i, i + 6);
     try {
@@ -394,14 +395,21 @@ async function loadTrades(dto: MarketDTO): Promise<TradePoint[]> {
               chunk.map((s) => s.signature),
               { maxSupportedTransactionVersion: 0, commitment: "confirmed" },
             ),
-          2,
+          3,
         )),
       );
     } catch {
+      degraded = true;
       txs.push(...chunk.map(() => null));
     }
     if (i + 6 < ok.length) await new Promise((r) => setTimeout(r, 400));
   }
+  // A partially-failed read must not be cached as if it were the real
+  // trade history (it made markets with confirmed trades list none for
+  // 45s at a time). Throwing keeps it out of the cache; the detail
+  // builder degrades this one response to an empty list and the next
+  // request retries the RPC.
+  if (degraded) throw new Error("trades read degraded (RPC batch failed)");
   const points: TradePoint[] = [];
   txs.forEach((tx, i) => {
     if (!tx?.meta || !tx.blockTime) return;
@@ -474,8 +482,15 @@ export async function getMarketDetail(pda: string): Promise<MarketDetailDTO | nu
   // Cold instance (no index built yet): fetch this one market directly
   // instead of building the full ~2k-market index first. Once any index
   // exists, the SWR cache serves it instantly and the index path wins.
+  // If the index path fails (RPC 429 storm exhausting retries), fall
+  // back to the direct single-market read instead of returning 502.
   if (!cache.has("market-index")) return directMarketDetail(pda);
-  const idx = await getMarketIndex();
+  let idx: MarketIndex;
+  try {
+    idx = await getMarketIndex();
+  } catch {
+    return directMarketDetail(pda);
+  }
   const dto = idx.byPda.get(pda);
   if (!dto) {
     // Not in the cached index (brand-new market): fetch directly.

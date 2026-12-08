@@ -82,44 +82,88 @@ const lastDrip = new Map<string, number>();
 let dripCount = 0;
 let dripDay = "";
 
-async function gasDrip(wallet: PublicKey): Promise<string | null> {
+type GasDripResult = {
+  sig: string | null;
+  status: "dripped" | "already-funded" | "capped" | "builder-wallet";
+};
+
+/**
+ * Drip 0.06 devnet SOL and VERIFY it landed (post-drip balance read).
+ * Every non-drip outcome is explicit — a silent null once stranded a
+ * funded burner whose balance read raced a devnet reorg. Bounded
+ * retries: up to 3 send attempts; the per-wallet throttle never blocks
+ * a wallet whose verified balance is still below the fee threshold.
+ */
+async function gasDrip(wallet: PublicKey): Promise<GasDripResult> {
   const builder = await loadBuilder();
   if (!builder) throw new Error("gas drip not configured");
-  if (wallet.equals(builder.publicKey)) return null;
+  if (wallet.equals(builder.publicKey)) return { sig: null, status: "builder-wallet" };
   const today = new Date().toISOString().slice(0, 10);
   if (dripDay !== today) {
     dripDay = today;
     dripCount = 0;
   }
-  if (dripCount >= 300) return null;
-  const last = lastDrip.get(wallet.toBase58()) ?? 0;
-  if (Date.now() - last < 10 * 60 * 1000) return null;
+  if (dripCount >= 300) return { sig: null, status: "capped" };
   const conn = new Connection(RPC_URL, "confirmed");
-  const bal = await conn.getBalance(wallet, "confirmed");
-  if (bal >= 0.01 * LAMPORTS_PER_SOL) return null;
-  const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
-  const tx = new Transaction({ blockhash, lastValidBlockHeight, feePayer: builder.publicKey }).add(
-    SystemProgram.transfer({
-      fromPubkey: builder.publicKey,
-      toPubkey: wallet,
-      lamports: 0.06 * LAMPORTS_PER_SOL,
-    }),
-  );
-  tx.sign(builder);
-  const sig = await conn.sendRawTransaction(tx.serialize(), { preflightCommitment: "confirmed" });
-  const deadline = Date.now() + 60_000;
-  while (Date.now() < deadline) {
-    const st = await conn.getSignatureStatuses([sig], { searchTransactionHistory: true });
-    const v = st.value[0];
-    if (v?.err) throw new Error(`gas drip failed: ${JSON.stringify(v.err)}`);
-    if (v?.confirmationStatus === "confirmed" || v?.confirmationStatus === "finalized") {
+  const MIN_LAMPORTS = 0.01 * LAMPORTS_PER_SOL;
+  const readBal = async (): Promise<number> => {
+    let lastErr: unknown;
+    for (let i = 0; i < 3; i++) {
+      try {
+        return await conn.getBalance(wallet, "confirmed");
+      } catch (e) {
+        lastErr = e;
+        await new Promise((r) => setTimeout(r, 700 * (i + 1)));
+      }
+    }
+    throw lastErr;
+  };
+  if ((await readBal()) >= MIN_LAMPORTS) return { sig: null, status: "already-funded" };
+
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const { blockhash, lastValidBlockHeight } = await conn.getLatestBlockhash("confirmed");
+      const tx = new Transaction({ blockhash, lastValidBlockHeight, feePayer: builder.publicKey }).add(
+        SystemProgram.transfer({
+          fromPubkey: builder.publicKey,
+          toPubkey: wallet,
+          lamports: 0.06 * LAMPORTS_PER_SOL,
+        }),
+      );
+      tx.sign(builder);
+      const sig = await conn.sendRawTransaction(tx.serialize(), { preflightCommitment: "confirmed" });
+      const deadline = Date.now() + 45_000;
+      let confirmed = false;
+      while (Date.now() < deadline) {
+        const st = await conn.getSignatureStatuses([sig], { searchTransactionHistory: true });
+        const v = st.value[0];
+        if (v?.err) throw new Error(`gas drip failed: ${JSON.stringify(v.err)}`);
+        if (v?.confirmationStatus === "confirmed" || v?.confirmationStatus === "finalized") {
+          confirmed = true;
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 1200));
+      }
+      if (!confirmed) throw new Error("gas drip not confirmed in time");
+      // Verify the gas actually landed before reporting success.
+      if ((await readBal()) < MIN_LAMPORTS) throw new Error("gas drip confirmed but balance still low");
       lastDrip.set(wallet.toBase58(), Date.now());
       dripCount++;
-      return sig;
+      return { sig, status: "dripped" };
+    } catch (e) {
+      lastErr = e;
+      // A concurrent drip (or the upstream faucet's own SOL) may have
+      // funded the wallet meanwhile — that is success, not failure.
+      try {
+        if ((await readBal()) >= MIN_LAMPORTS) return { sig: null, status: "already-funded" };
+      } catch {
+        /* keep retrying */
+      }
+      await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
     }
-    await new Promise((r) => setTimeout(r, 1200));
   }
-  throw new Error("gas drip not confirmed in time");
+  throw lastErr instanceof Error ? lastErr : new Error("gas drip failed");
 }
 
 // ---- mUSDC starter drip (faucet-cap fallback) ------------------------------
@@ -227,12 +271,15 @@ export async function POST(req: NextRequest) {
   }
 
   let dripSig: string | null = null;
+  let dripStatus: string | null = null;
   let dripError: string | null = null;
   try {
-    dripSig = await gasDrip(wallet);
+    const drip = await gasDrip(wallet);
+    dripSig = drip.sig;
+    dripStatus = drip.status;
   } catch (e) {
     console.error("gas drip failed", e);
-    dripError = "gas drip failed";
+    dripError = "gas drip failed — retry Get test funds";
   }
 
   // If the faucet did not fund this wallet (daily cap / upstream error),
@@ -250,5 +297,12 @@ export async function POST(req: NextRequest) {
     if (usdcDripSig) balances = await getBalances(walletStr, true).catch(() => balances);
   }
 
-  return NextResponse.json({ faucet, dripSig, dripError, usdcDripSig, usdcDripError, balances });
+  // Never report a clean success while the wallet still cannot pay fees:
+  // if the final verified balance is below the fee threshold and no drip
+  // error was recorded, surface one explicitly.
+  if (!dripError && balances && balances.sol < 0.004 && dripStatus !== "builder-wallet") {
+    dripError = "gas drip did not land — retry Get test funds";
+  }
+
+  return NextResponse.json({ faucet, dripSig, dripStatus, dripError, usdcDripSig, usdcDripError, balances });
 }

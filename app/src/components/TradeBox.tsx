@@ -143,16 +143,21 @@ export default function TradeBox({
       const data = (await res.json().catch(() => null)) as {
         faucet?: { status: number; body?: { ok?: boolean; amount?: number } };
         usdcDripSig?: string | null;
+        dripError?: string | null;
         balances?: { owner: string; sol: number; usdc: number } | null;
       } | null;
       if (data?.balances) w.adoptBalances(data.balances);
       else await w.refreshBalances(pk, true);
+      const gasNote =
+        data?.dripError || (data?.balances && data.balances.sol < 0.004)
+          ? " Gas drip did not land yet — tap Get test funds once more before trading."
+          : "";
       if (data?.faucet?.body?.ok) {
-        setFundMsg(`Test funds landed: ${data.faucet.body.amount ?? 1000} mUSDC + devnet SOL for fees.`);
+        setFundMsg(`Test funds landed: ${data.faucet.body.amount ?? 1000} mUSDC + devnet SOL for fees.${gasNote}`);
       } else if (data?.usdcDripSig) {
-        setFundMsg("Faucet is capped today — PredArena sent a 100 mUSDC starter drip instead. You can trade now.");
+        setFundMsg(`Faucet is capped today — PredArena sent a 100 mUSDC starter drip instead. You can trade now.${gasNote}`);
       } else if (data?.faucet?.status === 429) {
-        setFundMsg("Faucet rate-limited (1 claim/hour per wallet). Try again shortly.");
+        setFundMsg(`Faucet rate-limited (1 claim/hour per wallet). Try again shortly.${gasNote}`);
       } else {
         setFundMsg("The faucet claim did not go through — tap Get test funds to retry.");
       }
