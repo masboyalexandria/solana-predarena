@@ -278,7 +278,7 @@ function MarketDetail({ params }: { params: Promise<{ pda: string }> }) {
                   <dt className="shrink-0 text-muted">{label}</dt>
                   <dd className="min-w-0 truncate">
                     <a
-                      className="hover:text-accent"
+                      className="block truncate hover:text-accent"
                       href={solscanAccount(addr)}
                       target="_blank"
                       rel="noreferrer"
