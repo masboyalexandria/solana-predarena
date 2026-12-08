@@ -1,7 +1,7 @@
-# PredArena — STATUS (8 Dec 2026 ~09:10 WITA)
+# PredArena — STATUS (8 Dec 2026 ~23:30 WITA)
 
 - **Live demo:** https://predarena.vercel.app (Vercel project `predarena`,
-  deployment final `dpl_6uDq7frezW89M6jAUgJVrdyxqfbr` = main `d7dca2b`)
+  deployment final `dpl_EEeC2uZqJf3gFdMKynV7QLUMEWVm` = main `377372f`)
 - **Hub submission:** ✅ SUBMITTED 7 Dec 2026 22:51 WITA (deadline 9 Dec
   05:00 WITA) — ID `529869c3-3e91-4c68-8b34-dd18c9a7c022`, status
   `submitted`, bounty PREDICT terpasang. Readback API terverifikasi.
@@ -178,3 +178,63 @@ bila builder ≥750) mematikan fallback diam-diam.
   (`SUBMISSION-UPDATE.md`, angka traksi terisi commit `18a3515`) dikerjakan
   sesi utama malam ini sebelum deadline 9 Des 05:00 WITA.
 - **Tangan Mas:** tidak ada yang dibutuhkan untuk PredArena.
+
+## Audit jalur juri menyeluruh — 8 Des 2026 malam (~21:49–23:30 WITA)
+
+Audit penuh (rute, angka, mobile, performa, error runtime, faucet/trade)
++ perbaikan, deployment final `dpl_EEeC2uZqJf3gFdMKynV7QLUMEWVm` READY
+(main `377372f`; commit `70b771c`, `2eefb19`, `eaf0858`, `2693e42`,
+`a54cd31`, `377372f`). Build hijau, tsc bersih, lint 0 error.
+
+**Cacat diperbaiki:**
+1. **CRITICAL — burner juri baru dapat 0 mUSDC:** faucet pm-AMM cap
+   harian (429, reset ~03:10 WITA) dan builder turun ke 458 mUSDC di
+   bawah ambang drip lama 750. Starter drip kini **100 mUSDC** dengan
+   cadangan 50 (ambang 150) + refill faucet builder di-await dan saldo
+   dibaca ulang segar. Builder kini **1.131,21 mUSDC / 2,78 SOL**.
+2. **gasDrip silent-null:** semua hasil kini eksplisit (`dripStatus`:
+   dripped/already-funded/capped/builder-wallet), retry terbatas 3×,
+   pendaratan gas diverifikasi via baca saldo pasca-drip; respons tidak
+   pernah sukses diam-diam saat saldo SOL <0,004.
+3. **Daftar trades flaky/502:** `getParsedTransactions` kehabisan kuota
+   per-method di egress Vercel → diganti `getTransaction` singular
+   ter-pacing; hasil degraded tidak di-cache sebagai kosong (TTL 45 dtk
+   bersih / 10 dtk degraded-nonempty / tanpa cache degraded-kosong);
+   detail fallback ke baca langsung bila indeks gagal.
+4. **Detail dingin lambat:** instance dingin kini baca pasar langsung
+   tanpa membangun indeks ~2k pasar (lokal 1,8–2,9 dtk vs 9,6 dtk);
+   percobaan paralelisme burst dibatalkan — memicu badai retry 429 di
+   produksi (featured 502), kembali ke pacing terbukti.
+5. **Angka multi-outcome:** leg sempat berjumlah 122% sementara teks UI
+   mengklaim "~100%" — teks kini jujur (leg independen, bisa drift,
+   jumlah terkini ditampilkan). Rail Featured menampilkan 8/8 (sebelumnya
+   6). Fast-vs-full featured identik terverifikasi.
+6. **Feedback faucet:** TradeBox/portfolio/create kini menampilkan hasil
+   klaim (termasuk starter drip saat cap + peringatan gas), saldo segar
+   langsung diadopsi dari respons faucet; tombol burner di portfolio &
+   create kini sekalian mendanai. Copy drip SOL diperbaiki 0,02→0,06.
+7. **Mobile:** alamat wallet di portfolio `break-all` (overflow 390px);
+   modal wallet terverifikasi via analisis kelas (panel + ✕ selalu di
+   layar pada 390px) — klik interaktif tetap untuk cek browser utama.
+8. PDA tidak valid/tidak ada kini 404 "market not found" (sebelumnya 502).
+
+**Verifikasi produksi (bukti tercatat):**
+- Jalur juri end-to-end burner segar `Eyvmjd8r7GBfaZk6pkoeKxcE2PditResXBHnSUZTVvPH`:
+  faucet 100 mUSDC sig `4PWbcAWGNpuiXZrnZ8ybVkm1ifmQxk34mpM5edmM82XqS41K3Yo5ZCZimsxxZG9aqCgmKpErV9r2UpJdeHTkZSh1`;
+  gas 0,06 SOL sig `2MwbumjVFvz3WN42WdZ3kezM8xquCSL3GBvMXaPxmzJdizAbZDTBtberXVTAkXUvKfUNMsPZMnL8y7ev1oqGTArm`
+  (`dripStatus=dripped`); beli YES 10 mUSDC sig
+  `2LVLHYfx94qjTdHMdBMmAHJV5rgwW8gHC2nFjzNYntP98R67PzTVKoGvyTmgywoapqWhkvVGWTs131z8h32vYpAN`
+  → 21,026161 YES, posisi tampil via `/api/portfolio`. Burner kedua
+  `DEXEiSTKgKeYqsBxa4FksYNCGqnvZ98WUYMA8TDuGLUM` pada deployment final:
+  100 mUSDC + 0,06 SOL (`dripStatus=dripped`).
+- Trades: 10/10 panggilan `/api/market/HWU8dYRc…` → 200, trades=9
+  konsisten, tanpa 502.
+- Rute / /how /portfolio /create 200 (~1 dtk); featured=1 1,06 dtk (8/8);
+  runtime errors hanya retry 429 RPC devnet yang ditangani, tanpa kelas
+  error baru; timeout 60 dtk terakhir di deployment lama.
+- Catatan: kunci burner verifikasi `Eyvmjd8r…` hilang saat /tmp terhapus
+  restart layanan (~90 mUSDC + 21 YES test funds tidak bisa diklaim —
+  tidak material). File kunci burner traksi sempat ter-commit ke repo
+  oleh `git add -A` (`70b771c`), sudah dihapus dari HEAD (`a3b24f1`) +
+  `.gitignore` — riwayat git masih memuatnya; keputusan scrub riwayat
+  di sesi utama (kunci devnet test saja).
