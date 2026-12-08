@@ -118,3 +118,5 @@ otoritatif. Deadline hub 2026-12-08T21:00:00Z (9 Des 05:00 WITA).
 **Deploy:** `dpl_EB6rpD8LcdAMWtthYB2brTEioBob` READY, alias predarena.vercel.app pindah ke build ini. Metode: upload file (39 file referensi SHA + WalletButton.tsx inline; installCommand npm karena pnpm frozen-lockfile gagal tanpa lockfile di upload dan metadata fetch pnpm gagal di Node 26; jalur gitSource terhalang rate-limit GitHub API 429 di sisi Vercel). SHA1 WalletButton.tsx terdeploy == SHA1 lokal (`d36de353…`) terverifikasi via daftar file deployment.
 
 **Verifikasi pasca-deploy:** beranda render 200; `/api/markets?featured=1` mengembalikan 8 pasar Featured live; runtime errors hanya log retry 429 RPC devnet yang sudah dikenal, tanpa kelas error baru. Verifikasi interaktif klik ✕/backdrop/Escape pada viewport 980×577: dijalankan agen utama via browser task (subagent generik tidak dapat mengoperasikan browser langsung).
+
+- 2026-12-08 21:46 WITA: penjurian s.d. 15 Des 2026, pemenang diumumkan di halaman hackathon sesudahnya (hackathons.solana.com/hackathons/perps-and-prediction-markets). Hadiah utama 6 peringkat: $9.900/$9.000/$8.500/…/$7.100 + bounty PREDICT $1.000.

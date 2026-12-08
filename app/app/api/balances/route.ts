@@ -17,7 +17,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "invalid owner" }, { status: 400 });
   }
   try {
-    return NextResponse.json(await getBalances(owner));
+    const fresh = req.nextUrl.searchParams.get("fresh") === "1";
+    return NextResponse.json(await getBalances(owner, fresh));
   } catch (e) {
     return NextResponse.json(
       { error: "failed to load balances" },

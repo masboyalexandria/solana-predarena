@@ -182,8 +182,10 @@ function MarketDetail({ params }: { params: Promise<{ pda: string }> }) {
             <section className="rounded-2xl border border-line bg-panel p-4">
               <h2 className="mb-1 font-semibold">Outcomes — “{data.group.name}”</h2>
               <p className="mb-3 text-sm text-muted">
-                One of these outcomes wins. Each leg trades as its own YES/NO market; prices should
-                sum to ~100%.
+                One of these outcomes wins. Each leg trades as its own YES/NO market on the pm-AMM,
+                so leg prices are independent and can drift from a 100% total (currently{" "}
+                {fmtPct(data.group.legs.reduce((s, l) => s + l.price, 0), 0)}). At resolution the
+                winning leg pays 1 mUSDC per share and every other leg settles NO.
               </p>
               <ul className="space-y-2">
                 {data.group.legs.map((l) => (

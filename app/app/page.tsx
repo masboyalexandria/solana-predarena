@@ -151,7 +151,7 @@ export default function HomePage() {
             <span className="text-xs text-muted">Seeded demo markets — trade them now</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.slice(0, 6).map((m) => (
+            {featured.slice(0, 12).map((m) => (
               <MarketCard key={m.pda} m={m} />
             ))}
           </div>

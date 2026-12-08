@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { PublicKey } from "@solana/web3.js";
 
 import { getMarketDetail } from "@/src/lib/server";
 
@@ -10,6 +11,11 @@ export const maxDuration = 60;
 
 export async function GET(_req: NextRequest, ctx: { params: Promise<{ pda: string }> }) {
   const { pda } = await ctx.params;
+  try {
+    new PublicKey(pda);
+  } catch {
+    return NextResponse.json({ error: "market not found" }, { status: 404 });
+  }
   try {
     const data = await getMarketDetail(pda);
     if (!data) return NextResponse.json({ error: "market not found" }, { status: 404 });

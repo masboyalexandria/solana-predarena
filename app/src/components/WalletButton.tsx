@@ -109,15 +109,20 @@ export default function WalletButton() {
         faucet?: { status: number; body?: { ok?: boolean; amount?: number; error?: string } };
         dripSig?: string | null;
         dripError?: string | null;
+        usdcDripSig?: string | null;
+        balances?: { owner: string; sol: number; usdc: number } | null;
       };
       const parts: string[] = [];
       if (data.faucet?.body?.ok) parts.push(`Faucet sent ${data.faucet.body.amount ?? 1000} mUSDC.`);
+      else if (data.usdcDripSig)
+        parts.push("Faucet is capped today — PredArena sent a 250 mUSDC starter drip instead.");
       else if (data.faucet?.status === 429) parts.push("Faucet rate-limited (1 claim/hour per wallet).");
       else parts.push("Faucet claim did not go through — try again shortly.");
-      if (data.dripSig) parts.push("PredArena dripped 0.02 devnet SOL for fees.");
+      if (data.dripSig) parts.push("PredArena dripped 0.06 devnet SOL for fees.");
       if (data.dripError) parts.push(`Gas drip: ${data.dripError}`);
       setFundMsg(parts.join(" "));
-      await w.refreshBalances();
+      if (data.balances) w.adoptBalances(data.balances);
+      else await w.refreshBalances(undefined, true);
     } catch (e) {
       setFundMsg(friendlyError(e));
     } finally {

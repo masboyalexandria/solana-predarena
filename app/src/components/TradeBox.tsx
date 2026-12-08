@@ -46,6 +46,7 @@ export default function TradeBox({
   const [lpAmount, setLpAmount] = useState("25");
   const [confirmResolve, setConfirmResolve] = useState<Side | null>(null);
   const [funding, setFunding] = useState(false);
+  const [fundMsg, setFundMsg] = useState<string | null>(null);
 
   const marketPk = useMemo(() => new PublicKey(dto.pda), [dto.pda]);
   const readClient = useMemo(
@@ -130,34 +131,46 @@ export default function TradeBox({
     mode === "buy" ? amountNum > usdcBal : amountRaw > sideBalance;
   const needsGas = !!w.publicKey && solBal < 0.004;
 
-  const fund = async () => {
-    if (!w.publicKey) return;
+  const claimFunds = async (pk: PublicKey) => {
     setFunding(true);
+    setFundMsg(null);
     try {
-      await fetch("/api/faucet", {
+      const res = await fetch("/api/faucet", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ wallet: w.publicKey.toBase58() }),
+        body: JSON.stringify({ wallet: pk.toBase58() }),
       });
-      await w.refreshBalances();
+      const data = (await res.json().catch(() => null)) as {
+        faucet?: { status: number; body?: { ok?: boolean; amount?: number } };
+        usdcDripSig?: string | null;
+        balances?: { owner: string; sol: number; usdc: number } | null;
+      } | null;
+      if (data?.balances) w.adoptBalances(data.balances);
+      else await w.refreshBalances(pk, true);
+      if (data?.faucet?.body?.ok) {
+        setFundMsg(`Test funds landed: ${data.faucet.body.amount ?? 1000} mUSDC + devnet SOL for fees.`);
+      } else if (data?.usdcDripSig) {
+        setFundMsg("Faucet is capped today — PredArena sent a 250 mUSDC starter drip instead. You can trade now.");
+      } else if (data?.faucet?.status === 429) {
+        setFundMsg("Faucet rate-limited (1 claim/hour per wallet). Try again shortly.");
+      } else {
+        setFundMsg("The faucet claim did not go through — tap Get test funds to retry.");
+      }
+    } catch (e) {
+      setFundMsg(friendlyError(e));
     } finally {
       setFunding(false);
     }
   };
 
+  const fund = async () => {
+    if (!w.publicKey) return;
+    await claimFunds(w.publicKey);
+  };
+
   const quickStart = async () => {
     const pk = w.createBurner();
-    setFunding(true);
-    try {
-      await fetch("/api/faucet", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ wallet: pk.toBase58() }),
-      });
-      await w.refreshBalances();
-    } finally {
-      setFunding(false);
-    }
+    await claimFunds(pk);
   };
 
   const afterTx = async () => {
@@ -449,6 +462,7 @@ export default function TradeBox({
             )}
           </div>
         )}
+        {fundMsg && <p className="mt-3 text-sm text-muted">{fundMsg}</p>}
         <div className="mt-3">
           <TxStatus tx={tx} />
         </div>

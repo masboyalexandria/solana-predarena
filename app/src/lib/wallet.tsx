@@ -93,7 +93,9 @@ interface WalletState {
   exportBurner: () => string | null;
   connectPhantom: () => Promise<void>;
   disconnect: () => void;
-  refreshBalances: () => Promise<void>;
+  refreshBalances: (owner?: PublicKey, fresh?: boolean) => Promise<void>;
+  /** Adopt balances returned by the faucet call so the UI updates at once. */
+  adoptBalances: (b: BalancesDTO) => void;
   /** Signing pm-AMM client bound to the current wallet (throws if none). */
   getClient: () => PmAmmClient;
   connection: Connection;
@@ -163,20 +165,27 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const refreshBalances = useCallback(async () => {
-    if (!publicKey) return;
-    setBalancesLoading(true);
-    try {
-      const res = await fetch(`/api/balances?owner=${publicKey.toBase58()}`, {
-        cache: "no-store",
-      });
-      if (res.ok) setBalances((await res.json()) as BalancesDTO);
-    } catch {
-      /* keep stale balances */
-    } finally {
-      setBalancesLoading(false);
-    }
-  }, [publicKey]);
+  const refreshBalances = useCallback(
+    async (owner?: PublicKey, fresh?: boolean) => {
+      const target = owner ?? publicKey;
+      if (!target) return;
+      setBalancesLoading(true);
+      try {
+        const res = await fetch(
+          `/api/balances?owner=${target.toBase58()}${fresh ? "&fresh=1" : ""}`,
+          { cache: "no-store" },
+        );
+        if (res.ok) setBalances((await res.json()) as BalancesDTO);
+      } catch {
+        /* keep stale balances */
+      } finally {
+        setBalancesLoading(false);
+      }
+    },
+    [publicKey],
+  );
+
+  const adoptBalances = useCallback((b: BalancesDTO) => setBalances(b), []);
 
   useEffect(() => {
     if (!publicKey) return;
@@ -273,6 +282,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
     connectPhantom,
     disconnect,
     refreshBalances,
+    adoptBalances,
     getClient,
     connection,
   };

@@ -19,6 +19,7 @@ export default function PortfolioPage() {
   const [error, setError] = useState<string | null>(null);
   const [tx, setTx] = useState<TxState>({ phase: "idle" });
   const [busyPda, setBusyPda] = useState<string | null>(null);
+  const [funding, setFunding] = useState(false);
 
   const load = useCallback(async () => {
     if (!w.publicKey) return;
@@ -47,6 +48,27 @@ export default function PortfolioPage() {
     return () => clearInterval(t);
   }, [load]);
 
+  const quickStart = async () => {
+    const pk = w.createBurner();
+    setFunding(true);
+    try {
+      const res = await fetch("/api/faucet", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ wallet: pk.toBase58() }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        balances?: { owner: string; sol: number; usdc: number } | null;
+      } | null;
+      if (data?.balances) w.adoptBalances(data.balances);
+      else await w.refreshBalances(pk, true);
+    } catch {
+      /* balances poll will catch up; the wallet modal can retry funding */
+    } finally {
+      setFunding(false);
+    }
+  };
+
   if (!w.publicKey) {
     return (
       <div className="mx-auto max-w-xl rounded-2xl border border-line bg-panel p-8 text-center">
@@ -56,10 +78,11 @@ export default function PortfolioPage() {
           comes with test funds.
         </p>
         <button
-          className="mt-4 rounded-full bg-accent px-5 py-2.5 font-semibold text-black hover:brightness-110"
-          onClick={() => w.createBurner()}
+          className="mt-4 rounded-full bg-accent px-5 py-2.5 font-semibold text-black hover:brightness-110 disabled:opacity-50"
+          onClick={quickStart}
+          disabled={funding}
         >
-          Create burner wallet
+          {funding ? "Setting up…" : "Create burner wallet + get test funds"}
         </button>
       </div>
     );
@@ -104,7 +127,7 @@ export default function PortfolioPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Your portfolio</h1>
-          <p className="mt-1 font-mono text-sm text-muted">{w.publicKey.toBase58()}</p>
+          <p className="mt-1 break-all font-mono text-sm text-muted">{w.publicKey.toBase58()}</p>
         </div>
         <dl className="flex gap-6 font-mono text-sm">
           <div>

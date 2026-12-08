@@ -58,12 +58,16 @@ export default function CreatePage() {
     if (!w.publicKey) return;
     setFunding(true);
     try {
-      await fetch("/api/faucet", {
+      const res = await fetch("/api/faucet", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ wallet: w.publicKey.toBase58() }),
       });
-      await w.refreshBalances();
+      const data = (await res.json().catch(() => null)) as {
+        balances?: { owner: string; sol: number; usdc: number } | null;
+      } | null;
+      if (data?.balances) w.adoptBalances(data.balances);
+      else await w.refreshBalances(undefined, true);
     } finally {
       setFunding(false);
     }
@@ -301,10 +305,28 @@ export default function CreatePage() {
 
         {!w.publicKey ? (
           <button
-            className="w-full rounded-xl bg-accent px-4 py-3 font-semibold text-black hover:brightness-110"
-            onClick={() => w.createBurner()}
+            className="w-full rounded-xl bg-accent px-4 py-3 font-semibold text-black hover:brightness-110 disabled:opacity-50"
+            disabled={funding}
+            onClick={async () => {
+              const pk = w.createBurner();
+              setFunding(true);
+              try {
+                const res = await fetch("/api/faucet", {
+                  method: "POST",
+                  headers: { "content-type": "application/json" },
+                  body: JSON.stringify({ wallet: pk.toBase58() }),
+                });
+                const data = (await res.json().catch(() => null)) as {
+                  balances?: { owner: string; sol: number; usdc: number } | null;
+                } | null;
+                if (data?.balances) w.adoptBalances(data.balances);
+                else await w.refreshBalances(pk, true);
+              } finally {
+                setFunding(false);
+              }
+            }}
           >
-            Create burner wallet to continue
+            {funding ? "Setting up…" : "Create burner wallet + get test funds"}
           </button>
         ) : !canAfford ? (
           <button
