@@ -125,16 +125,17 @@ async function gasDrip(wallet: PublicKey): Promise<string | null> {
 // ---- mUSDC starter drip (faucet-cap fallback) ------------------------------
 // The pm-AMM faucet has a global daily cap; when it is hit, a fresh burner
 // would get gas but no trading funds and the judge path dead-ends. The
-// builder wallet therefore backs a 250 mUSDC starter drip (enough for a
-// full judging session) whenever the faucet did not fund the wallet.
-// Guards: one drip per wallet per 10 minutes, max 8/day, builder keeps a
-// 500 mUSDC reserve. The builder opportunistically re-claims the faucet
-// (1 claim/hour) when its balance runs low.
+// builder wallet therefore backs a 100 mUSDC starter drip (enough for a
+// full judging session at the default 10 mUSDC trade size) whenever the
+// faucet did not fund the wallet. Guards: one drip per wallet per 10
+// minutes, max 8/day, builder keeps a 50 mUSDC reserve. The builder
+// re-claims the faucet (1 claim/hour) when its balance runs low, awaited
+// so a same-request drip can use the refilled balance.
 
 const lastUsdcDrip = new Map<string, number>();
 let usdcDripCount = 0;
 let usdcDripDay = "";
-const USDC_DRIP_AMOUNT = 250;
+const USDC_DRIP_AMOUNT = 100;
 
 async function usdcDrip(wallet: PublicKey): Promise<string | null> {
   const builder = await loadBuilder();
@@ -149,16 +150,22 @@ async function usdcDrip(wallet: PublicKey): Promise<string | null> {
   const last = lastUsdcDrip.get(wallet.toBase58()) ?? 0;
   if (Date.now() - last < 10 * 60 * 1000) return null;
 
-  const builderBal = await getBalances(builder.publicKey.toBase58());
+  let builderBal = await getBalances(builder.publicKey.toBase58(), true);
   if (builderBal.usdc < 1000) {
-    // Best-effort refill from the official faucet (ignored if capped).
-    fetch(FAUCET_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ wallet: builder.publicKey.toBase58(), role: "player" }),
-    }).catch(() => {});
+    // Refill from the official faucet (ignored if capped), awaited so
+    // this same request can drip from the refilled balance.
+    try {
+      await fetch(FAUCET_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ wallet: builder.publicKey.toBase58(), role: "player" }),
+      });
+      builderBal = await getBalances(builder.publicKey.toBase58(), true);
+    } catch {
+      /* keep the pre-refill balance */
+    }
   }
-  if (builderBal.usdc < USDC_DRIP_AMOUNT + 500) return null;
+  if (builderBal.usdc < USDC_DRIP_AMOUNT + 50) return null;
 
   const conn = new Connection(RPC_URL, "confirmed");
   const fromAta = getAssociatedTokenAddressSync(USDC_MINT, builder.publicKey);

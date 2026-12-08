@@ -115,7 +115,7 @@ export default function WalletButton() {
       const parts: string[] = [];
       if (data.faucet?.body?.ok) parts.push(`Faucet sent ${data.faucet.body.amount ?? 1000} mUSDC.`);
       else if (data.usdcDripSig)
-        parts.push("Faucet is capped today — PredArena sent a 250 mUSDC starter drip instead.");
+        parts.push("Faucet is capped today — PredArena sent a 100 mUSDC starter drip instead.");
       else if (data.faucet?.status === 429) parts.push("Faucet rate-limited (1 claim/hour per wallet).");
       else parts.push("Faucet claim did not go through — try again shortly.");
       if (data.dripSig) parts.push("PredArena dripped 0.06 devnet SOL for fees.");
