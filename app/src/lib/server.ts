@@ -377,7 +377,7 @@ export async function listFeaturedFast(): Promise<MarketDTO[]> {
  * every batch from shared serverless egress IPs, while singular calls
  * paced at 250ms succeed reliably. Returns degraded=true when any
  * signature ultimately failed, so the caller can cache accordingly
- * (clean: 45s, degraded-but-nonempty: 10s, degraded-empty: no cache).
+ * (clean: 15s, degraded-but-nonempty: 8s, degraded-empty: no cache).
  */
 async function loadTrades(dto: MarketDTO): Promise<{ points: TradePoint[]; degraded: boolean }> {
   const conn = getConnection();
@@ -513,17 +513,24 @@ export async function getMarketDetail(pda: string): Promise<MarketDetailDTO | nu
 type TradesCacheValue = { points: TradePoint[]; degraded: boolean };
 
 /**
- * Trades cache with degraded-aware TTL: a clean read is cached 45s, a
- * degraded-but-nonempty read only 10s, and a degraded empty read is
+ * Trades cache with degraded-aware TTL: a clean read is cached 15s, a
+ * degraded-but-nonempty read only 8s, and a degraded empty read is
  * never cached (the next request retries the RPC instead of serving a
- * false "no trades" for 45s).
+ * false "no trades"). An expired hit races its refresh against a short
+ * budget: a just-confirmed trade shows on the next load when the
+ * refresh lands in time, otherwise the stale list is served once while
+ * the refresh completes in the background — kept alive past the
+ * response via after(), because a fire-and-forget refresh on
+ * serverless is frozen with the instance and the stale entry would
+ * otherwise survive for minutes (the 22:33 trade stayed invisible
+ * until a later request happened to keep the instance busy).
  */
 async function loadTradesCached(dto: MarketDTO): Promise<TradePoint[]> {
   const key = `trades:${dto.pda}`;
   const hit = cache.get(key);
   if (hit) {
     const v = hit.value as TradesCacheValue;
-    const ttl = v.degraded ? 10_000 : 45_000;
+    const ttl = v.degraded ? 8_000 : 15_000;
     if (Date.now() - hit.at < ttl) return v.points;
   }
   const pending = inflight.get(key) as Promise<TradesCacheValue> | undefined;
@@ -541,7 +548,19 @@ async function loadTradesCached(dto: MarketDTO): Promise<TradePoint[]> {
   inflight.set(key, p);
   if (hit) {
     p.catch(() => {});
-    return (hit.value as TradesCacheValue).points; // SWR
+    try {
+      const { after } = await import("next/server");
+      after(async () => {
+        await p.catch(() => {});
+      });
+    } catch {
+      /* no request context (scripts/tests) — the promise still runs */
+    }
+    const raced = await Promise.race([
+      p.then((v) => v.points).catch(() => null),
+      new Promise<null>((r) => setTimeout(() => r(null), 3_000)),
+    ]);
+    return raced ?? (hit.value as TradesCacheValue).points;
   }
   return (await p).points;
 }
