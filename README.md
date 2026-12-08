@@ -14,6 +14,14 @@ Built for the Solana **Perps and Prediction Markets** hackathon
 (main track + PREDICT bounty). Runs on **Solana devnet** with mock USDC
 (mUSDC) — test funds only, nothing of real value moves.
 
+> **▶ Live demo:** https://predarena.vercel.app — tap **Connect wallet →
+> Create burner wallet + get test funds**, and you are trading real
+> on-chain devnet markets in under a minute (no sign-up, no install).
+>
+> **▶ Demo video (1:45):** https://youtu.be/0YDjnjcZAGc — burner funded,
+> itemised quote, trade settled on-chain, then create → resolve → claim
+> on a real 10-minute market.
+
 ## Try it in 10 seconds
 
 1. Open the app → **Connect wallet** → **Create burner wallet + get test funds**
