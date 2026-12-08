@@ -1,7 +1,7 @@
-# PredArena — STATUS (7 Dec 2026 22:52 WITA)
+# PredArena — STATUS (8 Dec 2026 ~09:10 WITA)
 
 - **Live demo:** https://predarena.vercel.app (Vercel project `predarena`,
-  deployment final `dpl_Fzp7K7biD8fr56PK6xX63UF6F5cQ` = main `34f5433`)
+  deployment final `dpl_6uDq7frezW89M6jAUgJVrdyxqfbr` = main `d7dca2b`)
 - **Hub submission:** ✅ SUBMITTED 7 Dec 2026 22:51 WITA (deadline 9 Dec
   05:00 WITA) — ID `529869c3-3e91-4c68-8b34-dd18c9a7c022`, status
   `submitted`, bounty PREDICT terpasang. Readback API terverifikasi.
@@ -15,3 +15,94 @@
   drip juri; refill faucet otomatis saat <1.000 mUSDC).
 - **Berikutnya:** tunggu penjurian; pantau pengumuman hub. Tidak ada
   langkah tangan Mas yang tersisa untuk PredArena.
+
+## Verifikasi penjurian — 8 Des 2026 04:40 WITA
+
+- **Produksi:** / 200 (1,8 dtk) · /api/markets 200 (23 dtk cold read,
+  di dalam maxDuration 60 dtk). Featured **8/8 live**, berakhir
+  20–24 Des 2026 (ETH vs SOL, BTC dominance, SOL >$120, BTC >$130k,
+  HYPE, SOL, ETH, BTC — semua authority builder). Total index 1.551
+  market live.
+- **Faucet 1.000 mUSDC: HIDUP LAGI** (cap harian pm-AMM sudah reset).
+  Uji wallet devnet segar `3YvuLJenJmr8sF1UNa8nSp1gpFpPTD5QAuJhFpv8oBtB`
+  lewat POST /api/faucet produksi: faucet ok, amount 1000, sig
+  `RasixkMYoQXraCGhgjJuqbE25DHsjBnprJuRrsVNiiehNtWVBcT6BxJCuQ3YFqD3jjzgB77AUp97KvpuNKVKp71`
+  (finalized); gas drip builder 0,06 SOL sig
+  `eGcfXUuzxCK8MHH9etyX9oQejc5vVXygf9AEF9dDkYVBZEDkahkEKCH9QkuvdVqiWZ9nMRjj7rGD4EAa7CzfRnH`
+  (finalized). Saldo on-chain terverifikasi: wallet uji 0,06 SOL +
+  1.000 mUSDC. Fallback starter-drip 250 mUSDC tidak terpakai.
+- **Builder wallet:** 3,6246 devnet SOL, 1.704,20 mUSDC — sehat di atas
+  ambang refill 1.000; cadangan fallback utuh bila cap faucet kena lagi.
+- **Tindakan:** tidak ada perubahan deployment. Jalur juri (drip →
+  trade) siap.
+
+## Perbaikan permukaan juri — 8 Des 2026 ~09:10 WITA
+
+Dua cacat terverifikasi sebagai tamu 08:39–08:42 WITA diperbaiki,
+commit `d7dca2b` (logika pm-AMM/faucet tidak disentuh):
+
+1. **Modal Connect wallet terpotong** (judul + ✕ di luar layar pada
+   1920×1000, Escape/backdrop tidak menutup): kartu modal kini flex
+   column dengan `max-h-[calc(100dvh-1.5rem)]`, header `shrink-0`
+   (judul + ✕ selalu terlihat), body `overflow-y-auto`; Escape
+   menutup (listener keydown), klik backdrop menutup
+   (`onMouseDown` target===currentTarget). File:
+   `app/src/components/WalletButton.tsx`.
+2. **Muatan pertama lambat** (skeleton ~45 dtk): jalur cepat baru
+   `GET /api/markets?featured=1` membaca hanya pasar builder via
+   filter memcmp authority (offset 8) + likuiditas/supply untuk ≤22
+   pasar itu; beranda me-render rail Featured dari jalur ini selagi
+   indeks penuh dimuat di belakangnya. Semantik Featured tidak
+   berubah. File: `app/src/lib/server.ts` (`listFeaturedFast`),
+   `app/app/api/markets/route.ts`, `app/app/page.tsx`.
+
+**Deploy:** `dpl_6uDq7frezW89M6jAUgJVrdyxqfbr` READY, alias
+predarena.vercel.app pindah ke build ini. Metode: 39 file (35 dirujuk
+SHA dari deployment sebelumnya — SHA1 disk == UID terdeploy terverifikasi
+untuk semuanya; 4 file berubah di-inline; UID terdeploy keempatnya ==
+SHA1 lokal). Satu percobaan deployment override (`dpl_3TiQz3LpTx8ENoQAbN4LYCjdubi6`)
+gagal build (hanya 4 file terkirim, rootDirectory tidak terwarisi) —
+produksi tidak terpengaruh, alias tidak pernah pindah ke build gagal.
+
+**Verifikasi tamu produksi (logged-out):**
+- `/` 200 (1,0 dtk); HTML memuat tombol "Connect wallet", tanpa teks
+  banner error. Runtime errors: hanya log retry 429 RPC devnet yang
+  sudah dikenal (ditangani rpcRetry), tanpa kelas error baru.
+- `/api/markets?featured=1` dingin **1,44 dtk** (target <5 dtk ✓):
+  Featured 8/8 live berakhir 20–24 Des 2026, likuiditas terisi;
+  daftar PDA identik dengan `featured` payload penuh.
+- `/api/markets` penuh 200 (21,8 dtk cold index build — kini hanya
+  memblokir daftar umum, bukan Featured).
+- Bundle produksi memuat perbaikan modal persis: CSS
+  `max-height:calc(100dvh - 1.5rem)` + `overflow-y:auto`; JS handler
+  Escape (`"Escape"===e.key`), backdrop
+  `onMouseDown:e=>{e.target===e.currentTarget&&…}`, kelas kartu
+  `flex max-h-[calc(100dvh-1.5rem)] … flex-col`; entri faucet
+  "Create burner wallet" + "Get test funds" tampil di chunk yang sama;
+  fetch `featured=1` ada di chunk halaman. Uji klik interaktif
+  (✕/Escape/backdrop) tidak bisa dijalankan subagent generik —
+  bukti bundle + kode di atas; cek kesehatan 22:00 WITA memvalidasi
+  build final secara interaktif.
+- Alur juri produksi end-to-end (burner segar
+  `GofPxbinNMXpgZKw8KMkANAeFXVBQUWZ2knW8HfP5P9D`): faucet 1.000 mUSDC
+  sig `3iJAG2cmsyPo9dhGQzNTnzSTzXZWFvFv2JQrH1WSyeY5T8k9MvkSDVJAWbnBsTFpdgRyKie3SSnfHahttSABT3ao`;
+  drip 0,06 SOL sig
+  `2mDTvoNwQRQWa22kRFQR5ub7V6tKfCLU2Z7nBLRLkPAkPdaVx4HcZSMxMzA56VYce3AyR3pHzLx5Ff9TTGA3BDAx`;
+  beli YES sig
+  `5Q8Hta7Z5oF9rzWGCLjAAjoP8vF7Bo4HgYzPpfg6TWzgSDZwJLUjNGTbspUyrRwsSSGFsZPM1ryyDxndZMsaF8Vy`;
+  posisi 9,800786 YES terlihat via `/api/portfolio` (cek pertama
+  judge-sim balapan dengan konfirmasi — terlihat pada pembacaan
+  berikutnya, 200 dua kali berturut-turut).
+- Tes: `pnpm build` hijau, lint 0 error, smoke-test OK, judge-sim
+  lokal JUDGE SIM OK (burner `38ngYbtio5UR4RtL5erEeqNiwNK42yczc8RGhqo4hMNE`,
+  beli sig `24RL5tpPj4bjuaY6H7kyu6kG5xKemsvAVo15WbkgfN2YtD82EY6xAbgibzKSRAa7D9gyUb4WEqWcRBxYGUrHFw2h`).
+
+**Readback hub (API terautentikasi, login tanda tangan wallet builder
+@masboy24):** registration-status
+`{"isRegistered":true,"hasSubmitted":true,"submissionId":"529869c3-3e91-4c68-8b34-dd18c9a7c022"}`;
+my-submission: project "PredArena", **status `submitted`**,
+submitted_at 2026-12-07T14:51:36Z, demo_url
+https://predarena.vercel.app/, github + video persis paket, bounty
+PREDICT `12772788-975d-4977-b5e7-56b50127f279`. URL proyek publik
+masih 404 (is_public=false; showcase belum dibuka) — record API
+otoritatif. Deadline hub 2026-12-08T21:00:00Z (9 Des 05:00 WITA).
