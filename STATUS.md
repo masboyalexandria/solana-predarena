@@ -106,3 +106,15 @@ https://predarena.vercel.app/, github + video persis paket, bounty
 PREDICT `12772788-975d-4977-b5e7-56b50127f279`. URL proyek publik
 masih 404 (is_public=false; showcase belum dibuka) — record API
 otoritatif. Deadline hub 2026-12-08T21:00:00Z (9 Des 05:00 WITA).
+
+## Perbaikan modal wallet 8 Des 2026 malam (cek kesehatan 21:26 WITA)
+
+**Defek terverifikasi interaktif di produksi:** (1) pada viewport pendek 980×577 panel modal terpotong di atas tepi layar — judul + tombol ✕ tidak terlihat/terklik mouse; (2) tidak ada backdrop — klik di luar modal tidak menutup, tanpa overlay redup.
+
+**Akar masalah:** header di `app/layout.tsx` memakai `backdrop-blur` (backdrop-filter). Menurut CSS, backdrop-filter pada ancestor menjadikannya containing block untuk keturunan `position: fixed`, jadi `fixed inset-0` modal relatif terhadap kotak header (~57px), bukan viewport — backdrop hanya menutup strip header dan panel terpotong di atas layar. Ditambah badan scroll modal tanpa `min-h-0` (flex item menolak menyusut di bawah tinggi konten).
+
+**Perbaikan (UI saja, `app/src/components/WalletButton.tsx`, commit `1837e7a`):** modal dirender via `createPortal` ke `document.body` (keluar dari containing block header); badan scroll diberi `min-h-0 flex-1`. Logika wallet/faucet/pasar tidak disentuh. Build hijau, lint 0 error.
+
+**Deploy:** `dpl_EB6rpD8LcdAMWtthYB2brTEioBob` READY, alias predarena.vercel.app pindah ke build ini. Metode: upload file (39 file referensi SHA + WalletButton.tsx inline; installCommand npm karena pnpm frozen-lockfile gagal tanpa lockfile di upload dan metadata fetch pnpm gagal di Node 26; jalur gitSource terhalang rate-limit GitHub API 429 di sisi Vercel). SHA1 WalletButton.tsx terdeploy == SHA1 lokal (`d36de353…`) terverifikasi via daftar file deployment.
+
+**Verifikasi pasca-deploy:** beranda render 200; `/api/markets?featured=1` mengembalikan 8 pasar Featured live; runtime errors hanya log retry 429 RPC devnet yang sudah dikenal, tanpa kelas error baru. Verifikasi interaktif klik ✕/backdrop/Escape pada viewport 980×577: dijalankan agen utama via browser task (subagent generik tidak dapat mengoperasikan browser langsung).
