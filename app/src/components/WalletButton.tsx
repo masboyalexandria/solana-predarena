@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { solscanAccount, solscanTx } from "@/src/lib/constants";
 import { fmtUsdc, shortAddr } from "@/src/lib/format";
@@ -146,14 +147,15 @@ export default function WalletButton() {
         </button>
       )}
 
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 sm:items-center"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setOpen(false);
-          }}
-        >
-          <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col rounded-2xl border border-line bg-panel">
+      {open &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 sm:items-center"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setOpen(false);
+            }}
+          >
+            <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col rounded-2xl border border-line bg-panel">
             <div className="flex shrink-0 items-center justify-between px-5 pb-4 pt-5">
               <h2 className="text-lg font-semibold">Wallet</h2>
               <button
@@ -164,7 +166,7 @@ export default function WalletButton() {
                 ✕
               </button>
             </div>
-            <div className="overflow-y-auto px-5 pb-5">
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
 
             {w.publicKey ? (
               <div className="space-y-4">
@@ -305,9 +307,10 @@ export default function WalletButton() {
               </div>
             )}
             </div>
-          </div>
-        </div>
-      )}
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
