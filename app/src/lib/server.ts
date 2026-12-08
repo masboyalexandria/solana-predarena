@@ -370,46 +370,41 @@ export async function listFeaturedFast(): Promise<MarketDTO[]> {
   });
 }
 
-/** Reconstruct executed trade prices from the market's recent transactions. */
-async function loadTrades(dto: MarketDTO): Promise<TradePoint[]> {
+/**
+ * Reconstruct executed trade prices from the market's recent transactions.
+ * Uses singular getTransaction calls: getParsedTransactions has a far
+ * tighter per-method rate limit on the public devnet RPC and failed
+ * every batch from shared serverless egress IPs, while singular calls
+ * paced at 250ms succeed reliably. Returns degraded=true when any
+ * signature ultimately failed, so the caller can cache accordingly
+ * (clean: 45s, degraded-but-nonempty: 10s, degraded-empty: no cache).
+ */
+async function loadTrades(dto: MarketDTO): Promise<{ points: TradePoint[]; degraded: boolean }> {
   const conn = getConnection();
   const sigs = await rpcRetry(
-    () => conn.getSignaturesForAddress(new PublicKey(dto.pda), { limit: 24 }, "confirmed"),
+    () => conn.getSignaturesForAddress(new PublicKey(dto.pda), { limit: 15 }, "confirmed"),
     3,
   );
   const ok = sigs.filter((s) => !s.err && s.blockTime && s.blockTime < dto.endTs);
-  if (ok.length === 0) return [];
-  // getParsedTransactions counts against the per-method rate limit; fetch
-  // in small paced batches (concurrent batches trigger 429 retry storms
-  // from shared egress IPs) and degrade a failed batch to nulls so the
-  // surviving batches keep their tx↔signature alignment.
-  const txs: Awaited<ReturnType<typeof conn.getParsedTransactions>> = [];
+  if (ok.length === 0) return { points: [], degraded: false };
+  const txs: (Awaited<ReturnType<typeof conn.getTransaction>> | null)[] = [];
   let degraded = false;
-  for (let i = 0; i < ok.length; i += 5) {
-    const chunk = ok.slice(i, i + 5);
-    try {
-      txs.push(
-        ...(await rpcRetry(
-          () =>
-            conn.getParsedTransactions(
-              chunk.map((s) => s.signature),
-              { maxSupportedTransactionVersion: 0, commitment: "confirmed" },
-            ),
-          4,
-        )),
-      );
-    } catch {
-      degraded = true;
-      txs.push(...chunk.map(() => null));
+  for (const s of ok) {
+    let tx: Awaited<ReturnType<typeof conn.getTransaction>> = null;
+    for (let a = 0; a < 3 && !tx; a++) {
+      try {
+        tx = await conn.getTransaction(s.signature, {
+          maxSupportedTransactionVersion: 0,
+          commitment: "confirmed",
+        });
+      } catch {
+        await new Promise((r) => setTimeout(r, 800 * 2 ** a));
+      }
     }
-    if (i + 5 < ok.length) await new Promise((r) => setTimeout(r, 500));
+    if (!tx) degraded = true;
+    txs.push(tx);
+    await new Promise((r) => setTimeout(r, 250));
   }
-  // A partially-failed read must not be cached as if it were the real
-  // trade history (it made markets with confirmed trades list none for
-  // 45s at a time). Throwing keeps it out of the cache; the detail
-  // builder degrades this one response to an empty list and the next
-  // request retries the RPC.
-  if (degraded) throw new Error("trades read degraded (RPC batch failed)");
   const points: TradePoint[] = [];
   txs.forEach((tx, i) => {
     if (!tx?.meta || !tx.blockTime) return;
@@ -424,7 +419,12 @@ async function loadTrades(dto: MarketDTO): Promise<TradePoint[]> {
     apply(tx.meta.preTokenBalances, -1);
     apply(tx.meta.postTokenBalances, +1);
     // The trader is the fee payer (first signer) for pm-AMM swaps.
-    const trader = tx.transaction.message.accountKeys[0]?.pubkey.toBase58();
+    // Versioned messages expose staticAccountKeys; legacy ones accountKeys.
+    const msg = tx.transaction.message as {
+      staticAccountKeys?: PublicKey[];
+      accountKeys?: PublicKey[];
+    };
+    const trader = (msg.staticAccountKeys?.[0] ?? msg.accountKeys?.[0])?.toBase58();
     if (!trader) return;
     const usdc = deltas.get(`${trader}|${USDC_MINT.toBase58()}`) ?? 0;
     const yes = deltas.get(`${trader}|${dto.yesMint}`) ?? 0;
@@ -446,7 +446,7 @@ async function loadTrades(dto: MarketDTO): Promise<TradePoint[]> {
       trader,
     });
   });
-  return points.sort((a, b) => a.ts - b.ts);
+  return { points: points.sort((a, b) => a.ts - b.ts), degraded };
 }
 
 async function directMarketDetail(pda: string): Promise<MarketDetailDTO | null> {
@@ -510,15 +510,46 @@ export async function getMarketDetail(pda: string): Promise<MarketDetailDTO | nu
   return buildDetail(dto, acc);
 }
 
+type TradesCacheValue = { points: TradePoint[]; degraded: boolean };
+
+/**
+ * Trades cache with degraded-aware TTL: a clean read is cached 45s, a
+ * degraded-but-nonempty read only 10s, and a degraded empty read is
+ * never cached (the next request retries the RPC instead of serving a
+ * false "no trades" for 45s).
+ */
+async function loadTradesCached(dto: MarketDTO): Promise<TradePoint[]> {
+  const key = `trades:${dto.pda}`;
+  const hit = cache.get(key);
+  if (hit) {
+    const v = hit.value as TradesCacheValue;
+    const ttl = v.degraded ? 10_000 : 45_000;
+    if (Date.now() - hit.at < ttl) return v.points;
+  }
+  const pending = inflight.get(key) as Promise<TradesCacheValue> | undefined;
+  if (pending) {
+    if (hit) return (hit.value as TradesCacheValue).points; // SWR
+    return (await pending).points;
+  }
+  const p = loadTrades(dto)
+    .then((v) => {
+      if (!(v.degraded && v.points.length === 0))
+        cache.set(key, { at: Date.now(), value: v });
+      return v;
+    })
+    .finally(() => inflight.delete(key));
+  inflight.set(key, p);
+  if (hit) {
+    p.catch(() => {});
+    return (hit.value as TradesCacheValue).points; // SWR
+  }
+  return (await p).points;
+}
+
 async function buildDetail(dto: MarketDTO, acc?: MarketAccount): Promise<MarketDetailDTO> {
   // Trades (signature history) and group legs are independent reads —
   // run them concurrently instead of serially.
-  // No catch inside the cached loader: a degraded trades read must
-  // reject so cached() stores nothing and the next request retries.
-  // The catch lives at the await site, degrading only this response.
-  const tradesP = cached(`trades:${dto.pda}`, 45_000, () => loadTrades(dto)).catch(
-    () => [] as TradePoint[],
-  );
+  const tradesP = loadTradesCached(dto).catch(() => [] as TradePoint[]);
   const groupP = loadGroup(dto, acc);
   const [trades, group] = await Promise.all([tradesP, groupP]);
   const seedPrice = dto.seedBps > 0 ? dto.seedBps / 10_000 : 0.5;
