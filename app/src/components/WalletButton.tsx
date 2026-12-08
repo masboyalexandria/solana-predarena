@@ -95,23 +95,43 @@ export default function WalletButton() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const fund = async () => {
-    if (!w.publicKey) return;
+  const fund = async (pkOverride?: { toBase58: () => string }) => {
+    const pk = pkOverride ?? w.publicKey;
+    if (!pk) return;
     setFunding(true);
     setFundMsg(null);
+    // The funding route is idempotent (balance checks + drip throttles),
+    // so retry transient failures — a single attempt once stranded a
+    // fresh burner at 0 mUSDC when the route timed out mid-flight.
+    type FundData = {
+      faucet?: { status: number; body?: { ok?: boolean; amount?: number; error?: string } };
+      dripSig?: string | null;
+      dripError?: string | null;
+      usdcDripSig?: string | null;
+      balances?: { owner: string; sol: number; usdc: number } | null;
+    };
+    let data: FundData | null = null;
+    let lastErr: unknown = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        if (attempt > 1) setFundMsg(`Funding still in progress — retrying (${attempt}/3)…`);
+        const res = await fetch("/api/faucet", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ wallet: pk.toBase58() }),
+        });
+        data = (await res.json().catch(() => null)) as FundData | null;
+        if (!data) throw new Error(`funding request failed (${res.status})`);
+        const b = data.balances;
+        if (b && b.usdc >= 100 && b.sol >= 0.004) break;
+        if (attempt < 3) await new Promise((r) => setTimeout(r, 2500));
+      } catch (e) {
+        lastErr = e;
+        if (attempt < 3) await new Promise((r) => setTimeout(r, 2500));
+      }
+    }
     try {
-      const res = await fetch("/api/faucet", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ wallet: w.publicKey.toBase58() }),
-      });
-      const data = (await res.json()) as {
-        faucet?: { status: number; body?: { ok?: boolean; amount?: number; error?: string } };
-        dripSig?: string | null;
-        dripError?: string | null;
-        usdcDripSig?: string | null;
-        balances?: { owner: string; sol: number; usdc: number } | null;
-      };
+      if (!data) throw lastErr instanceof Error ? lastErr : new Error("funding failed");
       const parts: string[] = [];
       if (data.faucet?.body?.ok) parts.push(`Faucet sent ${data.faucet.body.amount ?? 1000} mUSDC.`);
       else if (data.usdcDripSig)
@@ -205,7 +225,7 @@ export default function WalletButton() {
                 </div>
 
                 <button
-                  onClick={fund}
+                  onClick={() => void fund()}
                   disabled={funding}
                   className="w-full rounded-xl bg-yes px-4 py-2.5 font-semibold text-black hover:brightness-110 disabled:opacity-50"
                 >
@@ -265,8 +285,13 @@ export default function WalletButton() {
                 <button
                   className="w-full rounded-xl bg-accent px-4 py-2.5 font-semibold text-black hover:brightness-110"
                   onClick={() => {
-                    w.createBurner();
+                    const pk = w.createBurner();
                     setError(null);
+                    // Fund immediately — the modal promises a burner
+                    // "funded automatically", and closing the modal
+                    // before clicking Get test funds stranded judges
+                    // at 0 mUSDC.
+                    void fund(pk);
                   }}
                 >
                   Create burner wallet

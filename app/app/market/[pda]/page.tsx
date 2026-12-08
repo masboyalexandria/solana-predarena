@@ -111,7 +111,7 @@ function MarketDetail({ params }: { params: Promise<{ pda: string }> }) {
       </div>
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {/* price + chart */}
           <section className="rounded-2xl border border-line bg-panel p-4">
             <div className="mb-3 flex flex-wrap items-end gap-x-8 gap-y-2">
@@ -296,7 +296,9 @@ function MarketDetail({ params }: { params: Promise<{ pda: string }> }) {
           </section>
         </div>
 
-        <TradeBox dto={data} onTraded={load} />
+        <div className="min-w-0">
+          <TradeBox dto={data} onTraded={load} />
+        </div>
       </div>
     </div>
   );

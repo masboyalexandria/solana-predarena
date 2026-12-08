@@ -133,7 +133,7 @@ async function gasDrip(wallet: PublicKey): Promise<GasDripResult> {
       );
       tx.sign(builder);
       const sig = await conn.sendRawTransaction(tx.serialize(), { preflightCommitment: "confirmed" });
-      const deadline = Date.now() + 45_000;
+      const deadline = Date.now() + 30_000;
       let confirmed = false;
       while (Date.now() < deadline) {
         const st = await conn.getSignatureStatuses([sig], { searchTransactionHistory: true });
@@ -143,7 +143,7 @@ async function gasDrip(wallet: PublicKey): Promise<GasDripResult> {
           confirmed = true;
           break;
         }
-        await new Promise((r) => setTimeout(r, 1200));
+        await new Promise((r) => setTimeout(r, 900));
       }
       if (!confirmed) throw new Error("gas drip not confirmed in time");
       // Verify the gas actually landed before reporting success.
@@ -195,9 +195,10 @@ async function usdcDrip(wallet: PublicKey): Promise<string | null> {
   if (Date.now() - last < 10 * 60 * 1000) return null;
 
   let builderBal = await getBalances(builder.publicKey.toBase58(), true);
-  if (builderBal.usdc < 1000) {
-    // Refill from the official faucet (ignored if capped), awaited so
-    // this same request can drip from the refilled balance.
+  if (builderBal.usdc < USDC_DRIP_AMOUNT + 50) {
+    // Only refill when the builder cannot cover this drip (the upstream
+    // round trip is slow and previously ran on almost every request,
+    // pushing the whole route past the function time limit).
     try {
       await fetch(FAUCET_URL, {
         method: "POST",
@@ -225,7 +226,7 @@ async function usdcDrip(wallet: PublicKey): Promise<string | null> {
   );
   tx.sign(builder);
   const sig = await conn.sendRawTransaction(tx.serialize(), { preflightCommitment: "confirmed" });
-  const deadline = Date.now() + 60_000;
+  const deadline = Date.now() + 35_000;
   while (Date.now() < deadline) {
     const st = await conn.getSignatureStatuses([sig], { searchTransactionHistory: true });
     const v = st.value[0];
@@ -235,7 +236,7 @@ async function usdcDrip(wallet: PublicKey): Promise<string | null> {
       usdcDripCount++;
       return sig;
     }
-    await new Promise((r) => setTimeout(r, 1200));
+    await new Promise((r) => setTimeout(r, 900));
   }
   throw new Error("usdc drip not confirmed in time");
 }
@@ -257,30 +258,39 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "invalid wallet" }, { status: 400 });
   }
 
-  let faucet: { status: number; body: unknown } = { status: 0, body: null };
-  try {
-    const res = await fetch(FAUCET_URL, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ wallet: walletStr, role: "player" }),
-    });
-    faucet = { status: res.status, body: await res.json().catch(() => null) };
-  } catch (e) {
-    console.error("faucet upstream failed", e);
-    faucet = { status: 502, body: { error: "faucet unreachable" } };
-  }
+  // Run the upstream faucet claim and the gas drip CONCURRENTLY: run
+  // sequentially, their worst-case confirm waits pushed this route past
+  // the 60s function limit, the platform killed it mid-flight (502), and
+  // a fresh burner was stranded at 0 mUSDC.
+  const faucetPromise = (async (): Promise<{ status: number; body: unknown }> => {
+    try {
+      const res = await fetch(FAUCET_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ wallet: walletStr, role: "player" }),
+      });
+      return { status: res.status, body: await res.json().catch(() => null) };
+    } catch (e) {
+      console.error("faucet upstream failed", e);
+      return { status: 502, body: { error: "faucet unreachable" } };
+    }
+  })();
 
   let dripSig: string | null = null;
   let dripStatus: string | null = null;
   let dripError: string | null = null;
-  try {
-    const drip = await gasDrip(wallet);
-    dripSig = drip.sig;
-    dripStatus = drip.status;
-  } catch (e) {
-    console.error("gas drip failed", e);
-    dripError = "gas drip failed — retry Get test funds";
-  }
+  const gasPromise = (async () => {
+    try {
+      const drip = await gasDrip(wallet);
+      dripSig = drip.sig;
+      dripStatus = drip.status;
+    } catch (e) {
+      console.error("gas drip failed", e);
+      dripError = "gas drip failed — retry Get test funds";
+    }
+  })();
+
+  const [faucet] = await Promise.all([faucetPromise, gasPromise]);
 
   // If the faucet did not fund this wallet (daily cap / upstream error),
   // fall back to the builder-backed starter drip so trading can start.
