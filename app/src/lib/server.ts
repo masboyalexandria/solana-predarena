@@ -212,29 +212,24 @@ async function loadMarketIndex(): Promise<MarketIndex> {
         .map((m) => [m.account.group.toBase58(), m.account.group]),
     ).values(),
   ];
-  // Vault balances, mint supplies and group names are independent reads;
-  // run them concurrently (each is internally chunked + retried, and a
-  // rate-limited chunk degrades to null metrics for one cycle only).
-  const [liq, shareMap, groupNames] = await Promise.all([
-    vaultBalances(live.map((m) => m.publicKey)),
-    shareSupplies(live),
-    (async () => {
-      const names = new Map<string, string>();
-      if (groupPdas.length > 0) {
-        try {
-          const groups = await rpcRetry(() =>
-            client.program.account.groupMarket.fetchMultiple(groupPdas),
-          );
-          groups.forEach((g, i) => {
-            if (g) names.set(groupPdas[i].toBase58(), decodeName(g.name));
-          });
-        } catch {
-          /* leg cards fall back to bare leg names */
-        }
-      }
-      return names;
-    })(),
-  ]);
+  // Sequential on purpose: the public devnet RPC 429s hard under
+  // parallel bursts from shared serverless egress IPs, and retry storms
+  // make cold builds slower, not faster (verified in production).
+  const liq = await vaultBalances(live.map((m) => m.publicKey));
+  const shareMap = await shareSupplies(live);
+  const groupNames = new Map<string, string>();
+  if (groupPdas.length > 0) {
+    try {
+      const groups = await rpcRetry(() =>
+        client.program.account.groupMarket.fetchMultiple(groupPdas),
+      );
+      groups.forEach((g, i) => {
+        if (g) groupNames.set(groupPdas[i].toBase58(), decodeName(g.name));
+      });
+    } catch {
+      /* leg cards fall back to bare leg names */
+    }
+  }
   const dtos: MarketDTO[] = [];
   const byPda = new Map<string, MarketDTO>();
   const byMint = new Map<string, { dto: MarketDTO; side: "yes" | "no" }>();
@@ -332,7 +327,7 @@ export async function listFeaturedFast(): Promise<MarketDTO[]> {
           { dataSize: MARKET_DATA_SIZE },
           { memcmp: { offset: 8, bytes: BUILDER_PUBKEY.toBase58() } },
         ]),
-      3,
+      5,
     );
     const live = rows.filter((r) => {
       if (!r.account.collateralMint.equals(USDC_MINT)) return false;
@@ -378,30 +373,35 @@ export async function listFeaturedFast(): Promise<MarketDTO[]> {
 /** Reconstruct executed trade prices from the market's recent transactions. */
 async function loadTrades(dto: MarketDTO): Promise<TradePoint[]> {
   const conn = getConnection();
-  const sigs = await conn.getSignaturesForAddress(new PublicKey(dto.pda), { limit: 24 }, "confirmed");
+  const sigs = await rpcRetry(
+    () => conn.getSignaturesForAddress(new PublicKey(dto.pda), { limit: 24 }, "confirmed"),
+    2,
+  );
   const ok = sigs.filter((s) => !s.err && s.blockTime && s.blockTime < dto.endTs);
   if (ok.length === 0) return [];
   // getParsedTransactions counts against the per-method rate limit; fetch
-  // small batches concurrently (≤4 calls for 24 signatures) and degrade a
-  // failed batch to "no trades from it" instead of failing the page.
-  const chunks: (typeof ok)[] = [];
-  for (let i = 0; i < ok.length; i += 6) chunks.push(ok.slice(i, i + 6));
-  const batches = await Promise.all(
-    chunks.map((chunk) =>
-      rpcRetry(
-        () =>
-          conn.getParsedTransactions(
-            chunk.map((s) => s.signature),
-            { maxSupportedTransactionVersion: 0, commitment: "confirmed" },
-          ),
-        2,
-      ).catch(
-        // Nulls keep tx↔signature alignment for the surviving batches.
-        () => chunk.map(() => null) as Awaited<ReturnType<typeof conn.getParsedTransactions>>,
-      ),
-    ),
-  );
-  const txs = batches.flat();
+  // in small paced batches (concurrent batches trigger 429 retry storms
+  // from shared egress IPs) and degrade a failed batch to nulls so the
+  // surviving batches keep their tx↔signature alignment.
+  const txs: Awaited<ReturnType<typeof conn.getParsedTransactions>> = [];
+  for (let i = 0; i < ok.length; i += 6) {
+    const chunk = ok.slice(i, i + 6);
+    try {
+      txs.push(
+        ...(await rpcRetry(
+          () =>
+            conn.getParsedTransactions(
+              chunk.map((s) => s.signature),
+              { maxSupportedTransactionVersion: 0, commitment: "confirmed" },
+            ),
+          2,
+        )),
+      );
+    } catch {
+      txs.push(...chunk.map(() => null));
+    }
+    if (i + 6 < ok.length) await new Promise((r) => setTimeout(r, 400));
+  }
   const points: TradePoint[] = [];
   txs.forEach((tx, i) => {
     if (!tx?.meta || !tx.blockTime) return;
