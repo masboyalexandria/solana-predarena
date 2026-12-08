@@ -1,0 +1,62 @@
+{
+  "label": "devnet test activity (mock USDC), not organic users",
+  "market": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
+  "warmTopTradeTs": 1796740769,
+  "burner": "3Ny7CBQwrE6t1V7BWXisBdnQBpV812bXKuaL3Tf9xNQy",
+  "faucetBalances": {
+    "owner": "3Ny7CBQwrE6t1V7BWXisBdnQBpV812bXKuaL3Tf9xNQy",
+    "sol": 0.06,
+    "usdc": 100
+  },
+  "tradeSubmittedAt": "2026-12-08T14:47:08.850Z",
+  "signature": "4j9CzezUwXx4VC5LCM8nJiEWNyuVnVhCnF6yuUhwhA782WF3942bLBduEthg1u4briwuAWWhMKRTmLK6MoEMnf8n",
+  "tradeConfirmedAt": "2026-12-08T14:47:11.767Z",
+  "polls": [
+    {
+      "at": "2026-12-08T14:47:31.614Z",
+      "secondsAfterConfirm": 0,
+      "found": true,
+      "topSig": "4j9CzezUwXx4"
+    }
+  ],
+  "visibleAt": "2026-12-08T14:47:31.614Z",
+  "confirmToVisibleSeconds": 20,
+  "portfolioStatus": 200,
+  "portfolioPosition": {
+    "market": {
+      "pda": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
+      "name": "Will ETH outperform SOL through Dec 20?",
+      "authority": "EhqsvV2UzaGDMBNhTfpYnHSBH29k3h5RAEBabWj1oKEz",
+      "featured": true,
+      "price": 0.6592167743325039,
+      "startTs": 1796212604,
+      "endTs": 1797767803,
+      "secondsLeft": 1026512,
+      "status": "live",
+      "winner": null,
+      "liquidityUsdc": 213.700281,
+      "shares": 108.277351,
+      "seedBps": 5200,
+      "isGroupLeg": false,
+      "groupName": null,
+      "yesMint": "BTVoxkTp6LPkkaYJUp8Pouzrv1S71L8kzm9N4Moym7dq",
+      "noMint": "ALcLPG4vCg5Hu3XcNhBbxXX3yezNhfe2V1JevSHGgdai"
+    },
+    "yes": 7.487567,
+    "no": 0,
+    "valueUsdc": 4.9359297653385035,
+    "claimableUsdc": 0,
+    "redeemablePairs": 0
+  },
+  "fix": {
+    "rootCause": "loadTradesCached served stale trades via stale-while-revalidate but never kept the background refresh alive past the response (no next/server after()), so on serverless the refresh was frozen with the instance and the stale entry survived for minutes; clean TTL was also 45s. Price/liquidity/shares refreshed because the market-index path uses cached(), which does use after().",
+    "change": "loadTradesCached: clean TTL 45s->15s, degraded 10s->8s; expired hit races refresh against 3s budget (fresh when it lands, stale once otherwise) and the refresh is kept alive via after(). 502/rate-limit protections unchanged (in-flight dedupe, degraded-aware caching, singular getTransaction pacing).",
+    "portfolioHardening": "Portfolio page load retries 3 attempts with backoff (1s, 2.5s) before showing the error state; server getPortfolio token-accounts read now goes through rpcRetry(3).",
+    "commits": [
+      "7d856fc",
+      "e0ad615"
+    ],
+    "deployment": "dpl_CXxn1XFKvnSPgxyfBL4Nc6i2a76R READY (production alias predarena.vercel.app); deployed server.ts sha1 256ddcd8 and portfolio/page.tsx sha1 c5155802 match local fixed files",
+    "priorDefectEvidence": "22:33 WITA trade 4ZwrRr1D... absent from Recent trades on reopen (top 22:07); 22:39 WITA trade 5EJjLRqf... absent at +2/+3min, present ~+4min"
+  }
+}
