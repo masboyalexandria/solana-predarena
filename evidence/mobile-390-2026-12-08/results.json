@@ -1,0 +1,67 @@
+{
+  "results": [
+    {
+      "name": "home: no horizontal overflow",
+      "pass": true,
+      "detail": "clientWidth=390 scrollWidth=390"
+    },
+    {
+      "name": "home: mobile nav present",
+      "pass": true,
+      "detail": "[{\"text\":\"PPredArenadevnet\",\"aria\":\"\",\"x\":16,\"w\":125},{\"text\":\"Connect wallet\",\"aria\":\"\",\"x\":241,\"w\":133},{\"text\":\"Markets\",\"aria\":\"\",\"x\":16,\"w\":76},{\"text\":\"Create\",\"aria\":\"\",\"x\":96,\"w\":67},{\"text\":\"Portfolio\",\"aria\":\"\",\"x\":167,\"w\":78},{\"text\":\"How it works\",\"aria\":\"\",\"x\":249,\"w\":107}]"
+    },
+    {
+      "name": "home: featured/market cards render + stack",
+      "pass": true,
+      "detail": "market links visible=68 rects=[{\"x\":16,\"y\":810,\"w\":358,\"h\":201},{\"x\":16,\"y\":1023,\"w\":358,\"h\":201},{\"x\":16,\"y\":1236,\"w\":358,\"h\":201},{\"x\":16,\"y\":1449,\"w\":358,\"h\":201}]"
+    },
+    {
+      "name": "wallet modal: fits viewport + ✕ visible",
+      "pass": true,
+      "detail": "close=[{\"text\":\"✕\",\"aria\":\"Close\",\"x\":332,\"y\":421,\"w\":29,\"h\":32,\"inView\":true}] box={\"x\":0,\"y\":0,\"w\":390,\"h\":700,\"fits\":true} viewport=390x700"
+    },
+    {
+      "name": "wallet modal open: no horizontal overflow",
+      "pass": true,
+      "detail": "clientWidth=390 scrollWidth=390"
+    },
+    {
+      "name": "wallet: burner created in-page",
+      "pass": false,
+      "detail": "no mUSDC text found; page text head: P | PredArena | 24qE…ddB9 | Markets | Create | Portfolio | How it works | Live on Solana devnet · priced by the pm-AMM | Trade YES/NO on anything. One tap in. | PredArena is a prediction-market arena built on the pm-AMM — an on-chain AMM designed for prediction markets, not a generic DEX with a YES/NO skin. Every price you see is the AMM's live implied probability. Winning shares pay 1 USDC each. "
+    },
+    {
+      "name": "market: no horizontal overflow",
+      "pass": true,
+      "detail": "clientWidth=390 scrollWidth=390"
+    },
+    {
+      "name": "market: trade panel (YES/NO + quick amounts + quote)",
+      "pass": false,
+      "detail": "yesNo=false quoteText=false quick=[] buttons=[\"24qE…ddB90.00 mUSDC\"]"
+    },
+    {
+      "name": "market (scrolled to trade panel): no horizontal overflow",
+      "pass": true,
+      "detail": "clientWidth=390 scrollWidth=390"
+    },
+    {
+      "name": "portfolio: no horizontal overflow",
+      "pass": true,
+      "detail": "clientWidth=390 scrollWidth=390"
+    },
+    {
+      "name": "portfolio: address element fits",
+      "pass": true,
+      "detail": "[{\"text\":\"24qEeciyJ6ZUmHnmfoeaZEJiKTBz2fcCQZKUJ5PCddB9\",\"x\":16,\"right\":374,\"w\":358,\"overflow\":\"visible\",\"textOverflow\":\"clip\",\"wordBreak\":\"break-all\",\"fits\":true}]"
+    },
+    {
+      "name": "console: no page errors",
+      "pass": true,
+      "detail": "clean"
+    }
+  ],
+  "consoleErrors": [],
+  "burnerCreated": false,
+  "at": "2026-12-08T14:40:02.297Z"
+}

@@ -1,0 +1,53 @@
+{
+  "results": [
+    {
+      "name": "burner: auto-funded after create (fundMsg)",
+      "pass": true,
+      "detail": "after 15s body-match=\"0600 burner Get test funds (1,000 mUSDC + gas) Faucet is capped today — PredArena sent a 100 mUSDC starter drip instead.\""
+    },
+    {
+      "name": "market: trade panel renders",
+      "pass": true,
+      "detail": "time-to-panel=16s"
+    },
+    {
+      "name": "market (panel loaded): no horizontal overflow",
+      "pass": true,
+      "detail": "clientWidth=390 scrollWidth=390"
+    },
+    {
+      "name": "market: YES/NO toggle + quick amounts + buy button",
+      "pass": true,
+      "detail": "{\"hasYes\":true,\"hasNo\":true,\"quick\":[\"10\",\"25\",\"50\"],\"buyBtn\":[\"buy\",\"sell\",\"Buy YES\"],\"quoteish\":true,\"inputs\":[{\"ph\":\"\",\"type\":\"number\"},{\"ph\":\"\",\"type\":\"number\"}]}"
+    },
+    {
+      "name": "market: quote renders after amount entry",
+      "pass": true,
+      "detail": "P | PredArena | 9i96…2CTs | Markets | Create | Portfolio | How it works | ← All markets | Will ETH outperform SOL through Dec 20? | Live | PredArena featured | 65.9% | YES PROBABILITY (PM-AMM PRICE) | YES 65.9¢ · NO 34.1¢ | winning share pays 1 USDC | 11d 20h | UNTIL TRADING ENDS | 25% | 50% | 75% | Dec 8, 03:00 PM | YES 65.9% | Chart: seed price + executed trade prices reconstructed from on-chain transactions. | LIQUIDITY (VAULT) | 213.70 USDC | SHARES OUTSTANDING | 108.28 | OPENED | Dec 2, 11:56 AM | SEED PRICE | 52% | Recent trades | SIDE\tSIZE\tYES PRICE\tTRADER\tWHEN | YES\t5.00 USDC\t66.8%\t3Ny"
+    },
+    {
+      "name": "market (quote shown): no horizontal overflow",
+      "pass": true,
+      "detail": "clientWidth=390 scrollWidth=390"
+    },
+    {
+      "name": "portfolio (funded): no horizontal overflow",
+      "pass": true,
+      "detail": "clientWidth=390 scrollWidth=390"
+    },
+    {
+      "name": "portfolio: shows funded cash",
+      "pass": true,
+      "detail": "P | PredArena | 9i96…2CTs | Markets | Create | Portfolio | How it works | Your portfolio | 9i96nMNavnphXAy8U3jabQw5tVgv8wjUP8ZsXJcm2CTs | CASH | 100.00 mUSDC | POSITIONS VALUE | 0.00 mUSDC | No positions yet. Pick a market and take a side. | Browse markets → | Values are mark-to-market at current pm-AMM prices. Winning shares settle at exactly 1 mUSDC; YES+NO pairs redeem 1:1 any time before resolution. | PredArena runs on Solana devnet with mock USDC — test funds only, nothing of real value mov"
+    },
+    {
+      "name": "console: no page errors",
+      "pass": true,
+      "detail": "clean"
+    }
+  ],
+  "consoleErrors": [],
+  "fundSecs": 15,
+  "panelSecs": 16,
+  "at": "2026-12-08T15:00:59.210Z"
+}

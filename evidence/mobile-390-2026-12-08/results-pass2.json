@@ -1,0 +1,55 @@
+{
+  "results": [
+    {
+      "name": "burner: funded with non-zero mUSDC",
+      "pass": false,
+      "detail": "after 150s header=\"P PredArena 2aUi…9RDD Markets Create Portfolio How it works\""
+    },
+    {
+      "name": "market: trade panel renders",
+      "pass": false,
+      "detail": "time-to-panel=60s"
+    },
+    {
+      "name": "market (panel loaded): no horizontal overflow",
+      "pass": false,
+      "detail": "clientWidth=390 scrollWidth=484 offenders=[{\"tag\":\"div\",\"cls\":\"space-y-4\",\"text\":\"65.0%YES probability (pm-AMM price)YES 65.0¢ · NO \",\"left\":16,\"right\":483,\"width\":467},{\"tag\":\"section\",\"cls\":\"rounded-2xl border border-line bg-panel p-4\",\"text\":\"65.0%YES probability (pm-AMM price)YES 65.0¢ · NO \",\"left\":16,\"right\":483,\"width\":467},{\"tag\":\"div\",\"cls\":\"mb-3 flex flex-wrap items-end gap-x-8 gap-y-2\",\"text\":\"65.0%YES probability (pm-AMM price)YES 65.0¢ · NO \",\"left\":33,\"right\":466,\"width\":433},{\"tag\":\"div\",\"cls\":\"font-mono text-sm\",\"text\":\"YES 65.0¢ · NO 35.0¢winning share pays 1 USDC\",\"left\":254,\"right\":422,\"width\":168},{\"tag\":\"span\",\"cls\":\"text-no\",\"text\":\"NO 35.0¢\",\"left\":355,\"right\":422,\"width\":67},{\"tag\":\"div\",\"cls\":\"text-[11px] text-muted\",\"text\":\"winning share pays 1 USDC\",\"left\":254,\"right\":422,\"width\":168},{\"tag\":\"div\",\"cls\":\"ml-auto text-right\",\"text\":\"11d 21huntil trading ends\",\"left\":350,\"right\":466,\"width\":117},{\"tag\":\"div\",\"cls\":\"font-mono text-lg\",\"text\":\"11d 21h\",\"left\":350,\"right\":466,\"width\":117},{\"tag\":\"span\",\"cls\":\"\",\"text\":\"11d 21h\",\"left\":391,\"right\":466,\"width\":76},{\"tag\":\"div\",\"cls\":\"text-[11px] uppercase tracking-wide text-muted\",\"text\":\"until trading ends\",\"left\":350,\"right\":466,\"width\":117},{\"tag\":\"div\",\"cls\":\"mb-3 flex h-2.5 overflow-hidden rounded-full bg-no/40\",\"text\":\"\",\"left\":33,\"right\":466,\"width\":433},{\"tag\":\"div\",\"cls\":\"relative\",\"text\":\"25%50%75%Dec 8, 02:44 PMYES 65.0%\",\"left\":33,\"right\":466,\"width\":433}]"
+    },
+    {
+      "name": "market: YES/NO toggle + quick amounts + buy button",
+      "pass": true,
+      "detail": "{\"hasYes\":true,\"hasNo\":true,\"quick\":[\"10\",\"25\",\"50\"],\"buyBtn\":[\"buy\",\"sell\"],\"quoteish\":true,\"inputs\":[{\"ph\":\"\",\"type\":\"number\"},{\"ph\":\"\",\"type\":\"number\"}]}"
+    },
+    {
+      "name": "market: quote renders after amount entry",
+      "pass": true,
+      "detail": "P | PredArena | 2aUi…9RDD | Markets | Create | Portfolio | How it works | ← All markets | Will ETH outperform SOL through Dec 20? | Live | PredArena featured | 65.0% | YES PROBABILITY (PM-AMM PRICE) | YES 65.0¢ · NO 35.0¢ | winning share pays 1 USDC | 11d 21h | UNTIL TRADING ENDS | 25% | 50% | 75% | Dec 8, 02:44 PM | YES 65.0% | Chart: seed price + executed trade prices reconstructed from on-chain transactions. | LIQUIDITY (VAULT) | 208.80 USDC | SHARES OUTSTANDING | 100.79 | OPENED | Dec 2, 11:56 AM | SEED PRICE | 52% | Recent trades | SIDE\tSIZE\tYES PRICE\tTRADER\tWHEN | YES\t10.00 USDC\t65.3%\t6A"
+    },
+    {
+      "name": "market (quote shown): no horizontal overflow",
+      "pass": false,
+      "detail": "clientWidth=390 scrollWidth=484 offenders=[{\"tag\":\"div\",\"cls\":\"space-y-4\",\"text\":\"65.0%YES probability (pm-AMM price)YES 65.0¢ · NO \",\"left\":16,\"right\":483,\"width\":467},{\"tag\":\"section\",\"cls\":\"rounded-2xl border border-line bg-panel p-4\",\"text\":\"65.0%YES probability (pm-AMM price)YES 65.0¢ · NO \",\"left\":16,\"right\":483,\"width\":467},{\"tag\":\"div\",\"cls\":\"mb-3 flex flex-wrap items-end gap-x-8 gap-y-2\",\"text\":\"65.0%YES probability (pm-AMM price)YES 65.0¢ · NO \",\"left\":33,\"right\":466,\"width\":433},{\"tag\":\"div\",\"cls\":\"font-mono text-sm\",\"text\":\"YES 65.0¢ · NO 35.0¢winning share pays 1 USDC\",\"left\":254,\"right\":422,\"width\":168},{\"tag\":\"span\",\"cls\":\"text-no\",\"text\":\"NO 35.0¢\",\"left\":355,\"right\":422,\"width\":67},{\"tag\":\"div\",\"cls\":\"text-[11px] text-muted\",\"text\":\"winning share pays 1 USDC\",\"left\":254,\"right\":422,\"width\":168},{\"tag\":\"div\",\"cls\":\"ml-auto text-right\",\"text\":\"11d 21huntil trading ends\",\"left\":350,\"right\":466,\"width\":117},{\"tag\":\"div\",\"cls\":\"font-mono text-lg\",\"text\":\"11d 21h\",\"left\":350,\"right\":466,\"width\":117},{\"tag\":\"span\",\"cls\":\"\",\"text\":\"11d 21h\",\"left\":391,\"right\":466,\"width\":76},{\"tag\":\"div\",\"cls\":\"text-[11px] uppercase tracking-wide text-muted\",\"text\":\"until trading ends\",\"left\":350,\"right\":466,\"width\":117},{\"tag\":\"div\",\"cls\":\"mb-3 flex h-2.5 overflow-hidden rounded-full bg-no/40\",\"text\":\"\",\"left\":33,\"right\":466,\"width\":433},{\"tag\":\"div\",\"cls\":\"relative\",\"text\":\"25%50%75%Dec 8, 02:44 PMYES 65.0%\",\"left\":33,\"right\":466,\"width\":433}]"
+    },
+    {
+      "name": "portfolio (funded): no horizontal overflow",
+      "pass": true,
+      "detail": "clientWidth=390 scrollWidth=390"
+    },
+    {
+      "name": "portfolio: shows funded cash",
+      "pass": false,
+      "detail": "P | PredArena | 2aUi…9RDD | Markets | Create | Portfolio | How it works | Your portfolio | 2aUi6SRnagripeyWyjCyYXvvyX8kP2nBvU4UBUkk9RDD | CASH | 0.00 mUSDC | POSITIONS VALUE | 0.00 mUSDC | No positions yet. Pick a market and take a side. | Browse markets → | Values are mark-to-market at current pm-AMM prices. Winning shares settle at exactly 1 mUSDC; YES+NO pairs redeem 1:1 any time before resolution. | PredArena runs on Solana devnet with mock USDC — test funds only, nothing of real value moves"
+    },
+    {
+      "name": "console: no page errors",
+      "pass": true,
+      "detail": "[\"Failed to load resource: the server responded with a status of 502 ()\"]"
+    }
+  ],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 502 ()"
+  ],
+  "fundSecs": 150,
+  "panelSecs": 60,
+  "at": "2026-12-08T14:44:15.214Z"
+}
