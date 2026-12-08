@@ -1,0 +1,441 @@
+{
+  "at": "2026-12-08 22:07:36 WITA",
+  "purpose": "Restore builder mUSDC reserve so the judge starter-drip fallback works during pm-AMM faucet cap windows. Devnet test funds only; traction evidence (traction-2026-12-08.json) unchanged — these are later unwind trades by the same project wallets. Script stopped after burner unwind + 3 builder sells once reserve was restored (remaining builder seed positions left in place).",
+  "builderBefore": {
+    "sol": 2.96075325,
+    "usdc": 461.411961
+  },
+  "builderAfter": {
+    "sol": 2.96073325,
+    "usdc": 1447.602982
+  },
+  "steps": [
+    {
+      "wallet": "burner0:CcJ6qA41",
+      "action": "sellNO",
+      "market": "Will Bitcoin dominance stay above 55% through Dec 20?",
+      "pda": "DAiEepoPFTcGk5ADzvtRqrxbsLTzVaj74wLJLzV6Vif8",
+      "amount": 61.852872,
+      "quoteOut": 21.467979,
+      "sig": "eGaprdGQRivDh6FBWU3VGpNGNjL9sAWNWpMJFMpLWYfGTVZsnWAqQGCKPKP1wtM2K89g3gqp2CHHnjnSMqQztgh"
+    },
+    {
+      "wallet": "burner0:CcJ6qA41",
+      "action": "sellYES",
+      "market": "Will SOL close above $120 before Dec 25?",
+      "pda": "HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y",
+      "amount": 30.38804,
+      "quoteOut": 18.842259,
+      "sig": "2fRVZGL2Q3wf2CsXwL5gG2TvQTMUJQzfAABEjtCo9NTiwHFoVXBgswwxCVGSogyrrM5tERMbUEbQS53NnYge1LLV"
+    },
+    {
+      "wallet": "burner0:CcJ6qA41",
+      "action": "sellYES",
+      "market": "Will SOL trade above $150 before Dec 31?",
+      "pda": "JQZ278vorEvGgpneaGKseJSaQ6THUwxWzWurz1oPK4c",
+      "amount": 40.717794,
+      "quoteOut": 18.090114,
+      "sig": "2vLGF3rJ6SDFBoZhEWNpx8qqsV9LUFC7ATATTZwS11sH9hUJCFsTwQWoA5gh2ENwPFSZSBVSEVkPFJtvd4Ve83r5"
+    },
+    {
+      "wallet": "burner0:CcJ6qA41",
+      "action": "sellNO",
+      "market": "Will BTC close above $140,000 in December?",
+      "pda": "BPRRF6PgyiavazeGyXUECFm75zxy99AWc7hkFTk3aN2w",
+      "amount": 18.142737,
+      "quoteOut": 10.502619,
+      "sig": "4tpuy3SYpcGuvygwiZ5mcVcmrRUjq7vJL4zzxFJnPkhSGkpNKTZErdvFeGS1Rx9MiaCDtFQur1Z5UMVRLKyHeqLq"
+    },
+    {
+      "wallet": "burner0:CcJ6qA41",
+      "action": "sellNO",
+      "market": "ETH",
+      "pda": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
+      "amount": 11.094179,
+      "quoteOut": 8.725549,
+      "sig": "4gCZGh2QeqDPg4DKiu2hxTv17wtwG98frPFEkxJNnBS3p4G3TP5aGSHBayBLm3rhMZSnvxVmoiEM4wCVQ1yHixwb"
+    },
+    {
+      "wallet": "burner0:CcJ6qA41",
+      "action": "sellYES",
+      "market": "Will ETH outperform SOL through Dec 20?",
+      "pda": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
+      "amount": 13.766622,
+      "quoteOut": 8.626343,
+      "sig": "5LZTYmJx8YVV7rN4vk7CLVJ5ZkxBPAhpyiJi2obMGV9SHycaup7fEqN2M4JaGHPyeAJSsEiNnE9MJn9JmiZoGyHL"
+    },
+    {
+      "wallet": "burner0:CcJ6qA41",
+      "action": "sellNO",
+      "market": "BTC",
+      "pda": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
+      "amount": 11.940952,
+      "quoteOut": 7.967936,
+      "sig": "fT3msWgjqyqjVQBwkXfaFgQMD4ZJfabbCYSQwCfXdxy8tF4oS2HXV6L3Rsmq6HjePKiCC2GSSf1CKLzzGJ6QatE"
+    },
+    {
+      "wallet": "burner0:CcJ6qA41",
+      "action": "transferToBuilder",
+      "amount": 118.658015,
+      "sig": "LsdHp7yBw6XNP1373cozLy3oRfUPXE7KSan2jeymYE1b6sada6SrT1UQCgcrSeiGCm85jDC4pLujbYiGAjqygSX"
+    },
+    {
+      "wallet": "burner1:8ooJCsHW",
+      "action": "sellYES",
+      "market": "Will BTC trade above $130,000 before Dec 25?",
+      "pda": "7MHTreDCKWSUKFZh3c6VrPW4GhJU3gKasDCcsCBkgCZn",
+      "amount": 93.30162,
+      "quoteOut": 31.661379,
+      "sig": "4bFihSVwWEyrtJh2NysKwxQw1Jzi7jG9ivqQdLba3tYkZX8bcjpaNM1kCGDtQXn5ZR71CBoNhjr9gG4SbCrMKTqC"
+    },
+    {
+      "wallet": "burner1:8ooJCsHW",
+      "action": "sellYES",
+      "market": "HYPE",
+      "pda": "3oyiEwgv6qE8PUCcyV34B5ansX8THjs2vydfxh35wtdR",
+      "amount": 110.775157,
+      "quoteOut": 11.52327,
+      "sig": "vLMg9k8KYkmY5ViKH8AYEByDEM51pdjWP87AzwuEFfHQGggLQfHcKfDLKB9shL8Cb4YjQodw2d16M81ynt4nZvp"
+    },
+    {
+      "wallet": "burner1:8ooJCsHW",
+      "action": "sellNO",
+      "market": "Will BTC close above $140,000 in December?",
+      "pda": "BPRRF6PgyiavazeGyXUECFm75zxy99AWc7hkFTk3aN2w",
+      "amount": 52.526945,
+      "quoteOut": 26.539963,
+      "sig": "3qttSuFL4CT46tFXqxrQmPTCpiDMunqZp25ux6vWw4LRymcEEidJmkb1qAvhSrCujf6LmhNF7UGJWvPA7yurhDj1"
+    },
+    {
+      "wallet": "burner1:8ooJCsHW",
+      "action": "sellYES",
+      "market": "Will ETH close above $4,000 before Dec 31?",
+      "pda": "Qov5u1N5DkAiJoHRDhTD1FpGDohJny7uQ385KtYtFpf",
+      "amount": 27.412247,
+      "quoteOut": 10.656437,
+      "sig": "ibUAhzoYgwfDo1qi8L6xLWCyKFjr4hBw7Qk7HGAPEd7z7XCgLYJf6dDpkx4QMVNXxJ3cwaQFaszoWE6eVa9QtMa"
+    },
+    {
+      "wallet": "burner1:8ooJCsHW",
+      "action": "sellNO",
+      "market": "Will Bitcoin dominance stay above 55% through Dec 20?",
+      "pda": "DAiEepoPFTcGk5ADzvtRqrxbsLTzVaj74wLJLzV6Vif8",
+      "amount": 23.352853,
+      "quoteOut": 6.764977,
+      "sig": "iBNkEVn1ULXdnjwbd7TQkiwKxZw4c7yzcqZoFsTidPcyHks7KWYnqNWg9jgSd8CgLNeSM8PW4ph3GrKMxdHRxUj"
+    },
+    {
+      "wallet": "burner1:8ooJCsHW",
+      "action": "sellNO",
+      "market": "SOL",
+      "pda": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
+      "amount": 22.578933,
+      "quoteOut": 3.707865,
+      "sig": "5Rmk7xTiYYhJtkePNkVE1CdCy5eJLDP11ZDHgynHP6sxniySE8RMLg6c3r77RCUrG5a4mURDHdm1fop4Zd9315L7"
+    },
+    {
+      "wallet": "burner1:8ooJCsHW",
+      "action": "transferToBuilder",
+      "amount": 118.658322,
+      "sig": "4hrQWbNbm8yKq8rpczyxg55ZPxcbKNwGBZTaV9P9qgs6tFxZJd3RHzDaCyhtuJXvcnnoKZMNa8Hosf9Q4XRcGWsV"
+    },
+    {
+      "wallet": "burner2:DrxPB3NH",
+      "action": "sellNO",
+      "market": "Will SOL trade above $150 before Dec 31?",
+      "pda": "JQZ278vorEvGgpneaGKseJSaQ6THUwxWzWurz1oPK4c",
+      "amount": 87.476088,
+      "quoteOut": 43.772958,
+      "sig": "33Unt87QFWLysjKseGNaEyE1Mkiwhn7f4b5eh9kiiMFQhYTMXHewqPLW32kECg4Jghn5e1rHNnJyQriFWHmHjxSK"
+    },
+    {
+      "wallet": "burner2:DrxPB3NH",
+      "action": "sellYES",
+      "market": "Will SOL close above $120 before Dec 25?",
+      "pda": "HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y",
+      "amount": 55.462571,
+      "quoteOut": 31.712047,
+      "sig": "5hUJq4UpWj4DnA2wLAa3dhMpuy4d2gmDEWb4dhD1Cf664Bxq1uxQzfv2fNKwo4poBZcq3GtYqJmeuDSyk9ScG4uk"
+    },
+    {
+      "wallet": "burner2:DrxPB3NH",
+      "action": "sellYES",
+      "market": "SOL",
+      "pda": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
+      "amount": 28.397771,
+      "quoteOut": 22.811808,
+      "sig": "mWXizxq8Zpaq6mJ9cf8KcUFzDbJipqFqr35No3zRZ4a8mMqYbPm9tjLr8PAWEz9fSQn3CvmET858Dm4JEnf7gdn"
+    },
+    {
+      "wallet": "burner2:DrxPB3NH",
+      "action": "transferToBuilder",
+      "amount": 192.288784,
+      "sig": "3cvcvXFCixxRQoTbqY1v26hkwDvFDFHxZt8ZWPdRhD3vd57EhNpccXiNeN7tZ6X4AAeVPgp9L97bynQNNkckv7EZ"
+    },
+    {
+      "wallet": "burner3:97NqX9TL",
+      "action": "sellYES",
+      "market": "Will Bitcoin dominance stay above 55% through Dec 20?",
+      "pda": "DAiEepoPFTcGk5ADzvtRqrxbsLTzVaj74wLJLzV6Vif8",
+      "amount": 105.502972,
+      "quoteOut": 66.933242,
+      "sig": "2P94VvfKeGSd9hfSr3HgaQ6ZzWCvJ4nbFvrjoegHT8jQxPHiR34mpqnL17td5jKoNmQuGJTjVYWVwwRCaRPHsAMp"
+    },
+    {
+      "wallet": "burner3:97NqX9TL",
+      "action": "redeemPair",
+      "market": "Will BTC close above $140,000 in December?",
+      "pda": "BPRRF6PgyiavazeGyXUECFm75zxy99AWc7hkFTk3aN2w",
+      "pair": 20.343095,
+      "sig": "39sjDxUAkzhza3Kkkfra46W4WL6pGkjdwDapu9CtLGGoGqR6NEDLdBDxpcxn7cmxDV4ZQZwmkoQNZ9EYNgzNGVMF"
+    },
+    {
+      "wallet": "burner3:97NqX9TL",
+      "action": "sellYES",
+      "market": "Will BTC close above $140,000 in December?",
+      "pda": "BPRRF6PgyiavazeGyXUECFm75zxy99AWc7hkFTk3aN2w",
+      "amount": 66.030851,
+      "quoteOut": 30.416994,
+      "sig": "4jTV6bwcBoo1TEF4wJ6XpcLjoojyEXb4wggmmR2M6Dqo6kqqT46tzKXru5jFhdXD2njfbxqVsk5RbcACuSs1EnPo"
+    },
+    {
+      "wallet": "burner3:97NqX9TL",
+      "action": "sellYES",
+      "market": "Will SOL close above $120 before Dec 25?",
+      "pda": "HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y",
+      "amount": 81.911224,
+      "quoteOut": 40.321699,
+      "sig": "45C2cgFvmWUfgh5uacycq4CY6Bu1KDePHBsEQYfeNoMtVHpTwsfCASnQpapKCiWm8WU3Vhk2WSX9KtkCpf7rXLbo"
+    },
+    {
+      "wallet": "burner3:97NqX9TL",
+      "action": "sellNO",
+      "market": "Will BTC trade above $130,000 before Dec 25?",
+      "pda": "7MHTreDCKWSUKFZh3c6VrPW4GhJU3gKasDCcsCBkgCZn",
+      "amount": 36.010731,
+      "quoteOut": 24.31177,
+      "sig": "4rKPJvBbP3cysV3r62q4Bx7ULiwyA4hTHARDbHgTrSQ2hqWnvbuy2yJz6p21PYCYVVZ5eoAzW6n1W6eHRLzuQtxo"
+    },
+    {
+      "wallet": "burner3:97NqX9TL",
+      "action": "sellNO",
+      "market": "BTC",
+      "pda": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
+      "amount": 25.710102,
+      "quoteOut": 14.257568,
+      "sig": "445oNLz6i7icV43tKe1BF19eTwzhmnoihTpsntjd34r8Qm4eXwJ4MpF18C5dA2Vu5nyk8pChKWK3D2oF2yoFPXhp"
+    },
+    {
+      "wallet": "burner3:97NqX9TL",
+      "action": "sellNO",
+      "market": "ETH",
+      "pda": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
+      "amount": 19.05232,
+      "quoteOut": 13.589133,
+      "sig": "TLrMepcW2jhSEPttVpfijugXL2o83vJ1HaF61kk7oZR5ioJysBFRf3Ewh8GtpXpeVBSzMFYXn7Q97uFHs72oQUt"
+    },
+    {
+      "wallet": "burner3:97NqX9TL",
+      "action": "transferToBuilder",
+      "amount": 254.274448,
+      "sig": "2e9MkuBGP6eBYtSZSFhbRaMYfCEhdSc3QkU5f9d9e7nAYo71nk2yJXnom4GDUPa9EzuRBR1kxLcTUiaGmhSn6hs"
+    },
+    {
+      "wallet": "burner4:79Gik1Mk",
+      "action": "sellNO",
+      "market": "HYPE",
+      "pda": "3oyiEwgv6qE8PUCcyV34B5ansX8THjs2vydfxh35wtdR",
+      "amount": 72.343648,
+      "quoteOut": 67.228359,
+      "sig": "2pJr9rWB3iZcvj4X8mCpz1mtY1cUUK6h6UMdp31sBSd5ZmPKKWUuHvxSKscH7BsbWqTZQP5ELzZbmztQjKEujCvB"
+    },
+    {
+      "wallet": "burner4:79Gik1Mk",
+      "action": "sellYES",
+      "market": "Will SOL trade above $150 before Dec 31?",
+      "pda": "JQZ278vorEvGgpneaGKseJSaQ6THUwxWzWurz1oPK4c",
+      "amount": 69.277172,
+      "quoteOut": 34.176153,
+      "sig": "8jRfmTUgrFENjQ4wazVz7nNak2LcZ7TYYA8boFV6tz6TAi4C34Z3nRmj6oogBTZoAZRg9kiwYBrXFcnxVHn2rjf"
+    },
+    {
+      "wallet": "burner4:79Gik1Mk",
+      "action": "sellNO",
+      "market": "Will ETH close above $4,000 before Dec 31?",
+      "pda": "Qov5u1N5DkAiJoHRDhTD1FpGDohJny7uQ385KtYtFpf",
+      "amount": 53.154152,
+      "quoteOut": 29.680156,
+      "sig": "C8tpsPMnQ5sru7pYt2riL79PTi1vqZBm87mTeyVQ455got5Msou5GX2rVBvs2RopaP1GAoKvFZp4jtX6Td7MqdW"
+    },
+    {
+      "wallet": "burner4:79Gik1Mk",
+      "action": "sellYES",
+      "market": "SOL",
+      "pda": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
+      "amount": 34.908271,
+      "quoteOut": 22.495801,
+      "sig": "5e3MASja1TA3q3VxbCrjJCDFnSzm3cFGLbizp2GNHwcAz7BvgBpRtDBcTzZ2B4dUU9febXLc9XDCpqnnrW5DZsuq"
+    },
+    {
+      "wallet": "burner4:79Gik1Mk",
+      "action": "sellYES",
+      "market": "Will ETH outperform SOL through Dec 20?",
+      "pda": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
+      "amount": 32.830033,
+      "quoteOut": 19.580872,
+      "sig": "4qY64SdiSRsjbuFcZdpg4B3Fn5zsakEpSDgLbDan2cGM2C1ae6oqRKWWucanQUukdBmxpK4DtxTrLZRSJMy6F6ZE"
+    },
+    {
+      "wallet": "burner4:79Gik1Mk",
+      "action": "sellYES",
+      "market": "BTC",
+      "pda": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
+      "amount": 51.339736,
+      "quoteOut": 18.017903,
+      "sig": "37FDAo3nxA6QLr8bYk8XPMnaXba71ZEC6Wux3TzervHMXNaLp7uxfLGAFn3CcnWrhttytqoU2VeyVDtmFRrMMgjC"
+    },
+    {
+      "wallet": "burner4:79Gik1Mk",
+      "action": "sellNO",
+      "market": "Will BTC trade above $130,000 before Dec 25?",
+      "pda": "7MHTreDCKWSUKFZh3c6VrPW4GhJU3gKasDCcsCBkgCZn",
+      "amount": 22.061391,
+      "quoteOut": 14.135402,
+      "sig": "5vqk7yJxYHuVjd8UpUkfPbFEi9yFCZsZfdp9Sv7rguhtxqpPfFYgkaJV6FYBNbTXfBLToLxhCtF9iKrdLfkZYNZV"
+    },
+    {
+      "wallet": "burner4:79Gik1Mk",
+      "action": "transferToBuilder",
+      "amount": 256.373608,
+      "sig": "KQGHbHKXUuLftc7NpEhxVoecJQWHkKw7rsj5BVJAdkMoxGCTmEQnJpmWz2zRpTCybq6mfnzkbEu4sEk44Fs3rpD"
+    },
+    {
+      "wallet": "burner5:9z9zS4kq",
+      "action": "transfer",
+      "amount": 0
+    },
+    {
+      "wallet": "burner6:GyboNiQM",
+      "action": "transfer",
+      "amount": 0
+    },
+    {
+      "wallet": "burner7:EaBTuBiZ",
+      "action": "transfer",
+      "amount": 0
+    },
+    {
+      "wallet": "builder",
+      "action": "sellYES",
+      "market": "SOL",
+      "pda": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
+      "amount": 91.416924,
+      "quoteOut": 25.849521,
+      "sig": "25WskjXJDWVHu9cuVRaeUE844cxfZXTUrGFMrpovhJfMqD5FYfXZoNZ1uhHYFUrusgRyWHCHQTBTyMWZtAsuwNwj"
+    },
+    {
+      "wallet": "builder",
+      "action": "sellYES",
+      "market": "SOL",
+      "pda": "ALuu1UkTHfvCLc3tjDL87GoR69QxFwB2e4pieY6DFGHB",
+      "amount": 91.416829,
+      "quoteOut": 2.754825,
+      "sig": "4ESatwdYPkK6iTpjDLBvnMaBZW2sWPvSzH91QDuxuxmEMokh1vGcXigprFRRdrfVMJmBJ4H7qeVtjhkj5MqtWUxC"
+    },
+    {
+      "wallet": "builder",
+      "action": "sellYES",
+      "market": "ETH",
+      "pda": "FZBDhzyzqgGm5EAKpNCNj2nF2J5uVwgYvBEXbkZfPGpW",
+      "amount": 51.899954,
+      "quoteOut": 2.006464,
+      "sig": "2vbRQJ9E59SmYSrmv8gFXom8B6PunHHm8J7b791iVkwEwhzehXyXunsewMP8s8UcEwdV9W6cXCj9ZSoPYEVzqBro"
+    },
+    {
+      "wallet": "builder",
+      "action": "sellYES",
+      "market": "ETH",
+      "pda": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
+      "amount": 51.900005,
+      "quoteOut": 10.068718,
+      "sig": "2u4RsXohWsdVx5dXtzc587zzaeUEaRidEYQYAA5iRSqhrVHBoRuH11HtQqnrvigkt3YAcAP451sRTXAQiXfFykah"
+    }
+  ],
+  "failures": [],
+  "groupRebalance": [
+    {
+      "leg": "SOL",
+      "pda": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
+      "spendUsdc": 20,
+      "priceBefore": 0.08911765527435944,
+      "priceAfter": 0.4659184549422726,
+      "sig": "47zs3yKGRgQuLT3ZJBAmyPFQrzEPCgr9EXkdhEDcQRWmvbmiQw5i71PsWqWGf3DS4vh3BzLd1JXoL7FdYnNnQwEy"
+    },
+    {
+      "leg": "ETH",
+      "pda": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
+      "spendUsdc": 15,
+      "priceBefore": 0.09807222546750805,
+      "priceAfter": 0.3985916919573599,
+      "sig": "24nvQmQNXxjKUBUQcg6jrJ5j6JsZ89NMBWizkphme5KT38uEM8pbTvAimPESseGsSuE48hyHLyZK9bcMhAmNgFgM"
+    },
+    {
+      "leg": "HYPE",
+      "pda": "3oyiEwgv6qE8PUCcyV34B5ansX8THjs2vydfxh35wtdR",
+      "spendUsdc": 12,
+      "priceBefore": 0.1282836034188879,
+      "priceAfter": 0.3690996191247687,
+      "sig": "2Qqm9F6gRKL8ctVhbdtXh2fCQrv9YDj58FZswZTxzVGsvhjP2NnFrbag3cQKCW8EaXQYtcP7UiPV93GvzAiYsuGs"
+    },
+    {
+      "leg": "BTC",
+      "pda": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
+      "spendUsdc": 5,
+      "priceBefore": 0.2152626452740629,
+      "priceAfter": 0.31309550042835876,
+      "sig": "3rtBGsRMyRF51q7joLceHDaUEMZSenp7EzgK43wgD3rbYPLuGVA1LsYbk5TPTbcStNHWejhMg2FeWUVZE1ZPszs5"
+    }
+  ],
+  "builderAfterRebalance": {
+    "sol": 2.898439825,
+    "usdc": 1296.222982
+  },
+  "groupRebalanceTrim": [
+    {
+      "leg": "SOL",
+      "pda": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
+      "soldShares": 45,
+      "priceBefore": 0.4659184549422726,
+      "priceAfter": 0.20840404202014895,
+      "sig": "5EeDinp2bpXGWu1SoUXygwXC3RddbMiTe7QBjR5pU8hG5Z9JB6Xrn7nmFjbkvx5fekDVdxKy1rudfitJALDFJRFo"
+    },
+    {
+      "leg": "ETH",
+      "pda": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
+      "soldShares": 38,
+      "priceBefore": 0.3985916919573599,
+      "priceAfter": 0.19203249030250147,
+      "sig": "5v2dZL7iK5xDW2b7qJeEkQD6DG2sintuGau9wcXUq3ADeiU3ZLzxtaApSusDFfRpeRdT1T6LXnHytz534yYL5Amb"
+    },
+    {
+      "leg": "HYPE",
+      "pda": "3oyiEwgv6qE8PUCcyV34B5ansX8THjs2vydfxh35wtdR",
+      "soldShares": 27,
+      "priceBefore": 0.3690996191247687,
+      "priceAfter": 0.22061962210890218,
+      "sig": "54kQRRhFQFgeTirtSqQjEsFR5HcBDwMto44tErzCxZHy82fT5vspDN5wW7txfdpAWJQ6ztrr9jCfppG9J93AcWmr"
+    },
+    {
+      "leg": "BTC",
+      "pda": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
+      "soldShares": 5,
+      "priceBefore": 0.31309550042835876,
+      "priceAfter": 0.2850817677677546,
+      "sig": "4wYhrdkmPe4qB5X2CY2nAPfwVweDx6uTJBQ9SsMYyQBQvmtcZyK4aQLVKtoa7FmiZakooFNgw6Q9Fg7UwMB99NJs"
+    }
+  ],
+  "builderFinal": {
+    "sol": 2.83765535,
+    "usdc": 1231.209345
+  }
+}

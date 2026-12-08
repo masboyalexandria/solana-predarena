@@ -120,3 +120,61 @@ otoritatif. Deadline hub 2026-12-08T21:00:00Z (9 Des 05:00 WITA).
 **Verifikasi pasca-deploy:** beranda render 200; `/api/markets?featured=1` mengembalikan 8 pasar Featured live; runtime errors hanya log retry 429 RPC devnet yang sudah dikenal, tanpa kelas error baru. Verifikasi interaktif klik ✕/backdrop/Escape pada viewport 980×577: dijalankan agen utama via browser task (subagent generik tidak dapat mengoperasikan browser langsung).
 
 - 2026-12-08 21:46 WITA: penjurian s.d. 15 Des 2026, pemenang diumumkan di halaman hackathon sesudahnya (hackathons.solana.com/hackathons/perps-and-prediction-markets). Hadiah utama 6 peringkat: $9.900/$9.000/$8.500/…/$7.100 + bounty PREDICT $1.000.
+
+## Cek kesehatan 22:00 WITA — 8 Des 2026 (job predarena-health-check-8des)
+
+**Temuan: jalur juri SEMPAT PUTUS, sudah diperbaiki dan terverifikasi ulang.**
+Uji judge-sim produksi pertama (~22:05 WITA): faucet pm-AMM 429 (cap harian,
+"try again in 5 h") dan fallback starter-drip TIDAK mendarat (burner segar
+`5V1Tx1eTqzqtZp9kUFSCQMKEVmttVeV2BZnhy2N28BYe` hanya menerima 0,06 SOL,
+mUSDC 0). Akar masalah: run traksi 21:50 menguras builder 1.704 → 461,41
+mUSDC lewat 5 starter-drip 250, sehingga guard cadangan lama (drip hanya
+bila builder ≥750) mematikan fallback diam-diam.
+
+**Perbaikan (dua lapis):**
+1. Guard fallback diperbaiki sesi utama (commit `2eefb19`: drip 100 mUSDC,
+   cadangan 50, refill faucet builder ditunggu dalam request yang sama) —
+   ter-deploy `dpl_BvYkKzaBsCeKHy8GDEoJuPQTxEEP`, lalu `dpl_9CDssbzapAQiRUJXER3VXFhTr769`
+   (paced RPC) dan `dpl_GUi1XCoYaMceBSwfLirRh7gcSED2` (gas-drip terverifikasi
+   mendarat), semuanya READY; alias predarena.vercel.app di build terakhir.
+2. Cadangan builder dipulihkan (skrip
+   `scripts/recover-builder-funds-2026-12-08.cjs`, bukti
+   `evidence/recovery-2026-12-08.json`): 5 burner traksi menjual semua
+   posisi + redeemPair 20,34 lalu transfer ke builder (118,66 + 118,66 +
+   192,29 + 254,27 + 256,37 = 940,25 mUSDC), 3 penjualan posisi builder,
+   lalu penyeimbangan leg grup (beli SOL 20/ETH 15/HYPE 12/BTC 5, trim
+   jual sebagian) — leg grup akhir SOL 0,208 · ETH 0,192 · HYPE 0,221 ·
+   BTC 0,285 (jumlah 0,906). Builder akhir: **2,838 devnet SOL, 1.231,21
+   mUSDC** (≈12 starter-drip cadangan; klaim faucet 1.000 langsung lagi
+   sesudah cap reset). Bukti traksi tidak diubah — unwind tercatat
+   terpisah sebagai aktivitas lanjutan wallet proyek yang sama.
+
+**Verifikasi pasca-perbaikan:**
+- Judge-sim produksi LULUS: burner `BmGRPzF7AxwB9T5QMWTJWsoFXEAQPoAcRiUt9Xh97LUx`
+  → faucet 429 cap → starter 100 mUSDC + drip 0,06 SOL (sig
+  `RhcFE93UdnadfQVSz3BmzYsKZEmCNCoTHS3EeJWFWD53zTy7jmnsUD2RJxAnMDzDxGihMWSWqYZF72tAvk9BNZa`)
+  → beli YES 10 mUSDC terisi persis di quote 16,3982 (sig
+  `3HN8fvkkDsLarW6rGC8vhasHVMQ3p6k1XGLRTSjngN2aqmh296GMQKK865nNe6oAzyCTFXGfcgA1DxwjcjKGzZii`)
+  → posisi tampil di `/api/portfolio`.
+- `/` 200 (~1 dtk); `/api/markets?featured=1` 200: **Featured 8/8 live**
+  berakhir 20–24 Des, likuiditas 88–225 mUSDC.
+- Browser interaktif (22:09–22:11 WITA, tamu): rel Featured 8 pasar tampil
+  tanpa banner galat; modal wallet — judul + ✕ terlihat penuh, backdrop
+  redup menutupi halaman, tutup via ✕/Escape/klik backdrop LULUS semua
+  (diuji pada 1536×784; resize ke tepat 980×577 tidak tersedia di
+  lingkungan browser ini — perbaikan portal + `max-h-[calc(100dvh-1.5rem)]`
+  + `min-h-0` ada di bundle produksi). Burner UI: "Create burner wallet" →
+  "Get test funds (1,000 mUSDC + gas)" → pesan "Faucet is capped today —
+  PredArena sent a 100 mUSDC starter drip instead. PredArena dripped 0.06
+  devnet SOL for fees."; saldo tampil 100,00 mUSDC + 0,0600 SOL dan
+  bertahan sesudah reload. Tanpa perdagangan dipasang dari UI.
+- **Hub readback (API terautentikasi, login tanda tangan wallet builder
+  @masboy24):** registration-status
+  `{"isRegistered":true,"hasSubmitted":true,"submissionId":"529869c3-3e91-4c68-8b34-dd18c9a7c022"}`;
+  my-submission: status **`submitted`**, submitted_at 2026-12-07T14:51:36Z,
+  github/demo/video/kontak persis paket, bounty PREDICT
+  `12772788-975d-4977-b5e7-56b50127f279` terpasang. Teks deskripsi di hub
+  saat readback masih versi submisi awal — pembaruan teks penguatan
+  (`SUBMISSION-UPDATE.md`, angka traksi terisi commit `18a3515`) dikerjakan
+  sesi utama malam ini sebelum deadline 9 Des 05:00 WITA.
+- **Tangan Mas:** tidak ada yang dibutuhkan untuk PredArena.
