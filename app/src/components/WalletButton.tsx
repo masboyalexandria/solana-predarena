@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { solscanAccount, solscanTx } from "@/src/lib/constants";
 import { fmtUsdc, shortAddr } from "@/src/lib/format";
@@ -84,6 +84,16 @@ export default function WalletButton() {
   const [showSecret, setShowSecret] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  // Escape closes the wallet modal (backdrop click and the ✕ button too).
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   const fund = async () => {
     if (!w.publicKey) return;
     setFunding(true);
@@ -139,18 +149,22 @@ export default function WalletButton() {
       {open && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-3 sm:items-center"
-          onClick={() => setOpen(false)}
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setOpen(false);
+          }}
         >
-          <div
-            className="w-full max-w-md rounded-2xl border border-line bg-panel p-5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-4 flex items-center justify-between">
+          <div className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-md flex-col rounded-2xl border border-line bg-panel">
+            <div className="flex shrink-0 items-center justify-between px-5 pb-4 pt-5">
               <h2 className="text-lg font-semibold">Wallet</h2>
-              <button onClick={() => setOpen(false)} className="text-muted hover:text-foreground">
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Close"
+                className="-mr-1 rounded-lg px-2 py-1 text-muted hover:text-foreground"
+              >
                 ✕
               </button>
             </div>
+            <div className="overflow-y-auto px-5 pb-5">
 
             {w.publicKey ? (
               <div className="space-y-4">
@@ -290,6 +304,7 @@ export default function WalletButton() {
                 {error && <p className="text-sm text-no">{error}</p>}
               </div>
             )}
+            </div>
           </div>
         </div>
       )}

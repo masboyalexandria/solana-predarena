@@ -36,6 +36,7 @@ export default function HomePage() {
   const [sort, setSort] = useState<Sort>("activity");
   const [q, setQ] = useState("");
   const [data, setData] = useState<ListResponse | null>(null);
+  const [featuredFast, setFeaturedFast] = useState<MarketDTO[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const reqRef = useRef(0);
@@ -63,6 +64,23 @@ export default function HomePage() {
     const t = setTimeout(load, q ? 350 : 0);
     return () => clearTimeout(t);
   }, [load, q]);
+
+  // Paint the Featured rail first from the fast endpoint while the full
+  // market index loads behind it; the full payload takes over on arrival.
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/markets?featured=1", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (alive && j && Array.isArray(j.featured)) setFeaturedFast(j.featured);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const featured = data?.featured ?? featuredFast;
 
   useEffect(() => {
     const t = setInterval(() => {
@@ -126,14 +144,14 @@ export default function HomePage() {
       </section>
 
       {/* featured */}
-      {data && data.featured.length > 0 && (
+      {featured && featured.length > 0 && (
         <section>
           <div className="mb-3 flex items-baseline justify-between">
             <h2 className="text-lg font-semibold">Featured by PredArena</h2>
             <span className="text-xs text-muted">Seeded demo markets — trade them now</span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {data.featured.slice(0, 6).map((m) => (
+            {featured.slice(0, 6).map((m) => (
               <MarketCard key={m.pda} m={m} />
             ))}
           </div>

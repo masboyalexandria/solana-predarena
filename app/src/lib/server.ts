@@ -256,6 +256,11 @@ export function getMarketIndex(): Promise<MarketIndex> {
 export type MarketSort = "activity" | "liquidity" | "ending" | "newest";
 export type MarketTab = "live" | "ending" | "resolved" | "all";
 
+// Featured rail = builder-seeded showcase markets that stay live through
+// the judging window (end on/after 20 Dec 2026); short-lived seeded
+// markets stay tradable in the main list but leave the rail.
+const FEATURED_END_FLOOR = Date.UTC(2026, 11, 20) / 1000;
+
 export async function listMarkets(opts: {
   tab: MarketTab;
   sort: MarketSort;
@@ -296,14 +301,71 @@ export async function listMarkets(opts: {
         return b.shares - a.shares;
     }
   });
-  // Featured rail = builder-seeded showcase markets that stay live through
-  // the judging window (end on/after 20 Dec 2026); short-lived seeded
-  // markets stay tradable in the main list but leave the rail.
-  const FEATURED_END_FLOOR = Date.UTC(2026, 11, 20) / 1000;
   const featured = idx.dtos
     .filter((r) => r.featured && r.status === "live" && r.endTs >= FEATURED_END_FLOOR)
     .sort((a, b) => a.secondsLeft - b.secondsLeft);
   return { markets: sorted.slice(0, opts.limit), total: sorted.length, featured, stats };
+}
+
+/**
+ * Featured rail only, via an authority-filtered account scan. The full
+ * index build reads vault balances + mint supplies for ~1,500 live
+ * markets and can take tens of seconds on a cold serverless instance;
+ * this path touches only the builder's own markets (memcmp on the
+ * authority field, offset 8 after the Anchor discriminator) so the
+ * homepage can paint the Featured rail in ~2s and load the general
+ * list after. Same featured semantics as listMarkets.
+ */
+export async function listFeaturedFast(): Promise<MarketDTO[]> {
+  return cached("featured-fast", 15_000, async () => {
+    const client = getReadClient();
+    const rows = await rpcRetry(
+      () =>
+        client.program.account.market.all([
+          { dataSize: MARKET_DATA_SIZE },
+          { memcmp: { offset: 8, bytes: BUILDER_PUBKEY.toBase58() } },
+        ]),
+      3,
+    );
+    const live = rows.filter((r) => {
+      if (!r.account.collateralMint.equals(USDC_MINT)) return false;
+      const s = marketState(r.account);
+      return !s.resolved && !s.expired && r.account.endTs.toNumber() >= FEATURED_END_FLOOR;
+    });
+    const groupPdas = [
+      ...new Map(
+        live
+          .filter((r) => r.account.group.toBase58() !== DEFAULT_PUBKEY)
+          .map((r) => [r.account.group.toBase58(), r.account.group]),
+      ).values(),
+    ];
+    const liq = await vaultBalances(live.map((r) => r.publicKey));
+    const shareMap = await shareSupplies(live);
+    const groupNames = new Map<string, string>();
+    if (groupPdas.length > 0) {
+      try {
+        const groups = await rpcRetry(() =>
+          client.program.account.groupMarket.fetchMultiple(groupPdas),
+        );
+        groups.forEach((g, i) => {
+          if (g) groupNames.set(groupPdas[i].toBase58(), decodeName(g.name));
+        });
+      } catch {
+        /* leg cards fall back to bare leg names */
+      }
+    }
+    return live
+      .map((r) =>
+        toDTO(
+          r.publicKey,
+          r.account,
+          liq.get(r.publicKey.toBase58()) ?? null,
+          shareMap.get(r.publicKey.toBase58()) ?? 0,
+          groupNames.get(r.account.group.toBase58()) ?? null,
+        ),
+      )
+      .sort((a, b) => a.secondsLeft - b.secondsLeft);
+  });
 }
 
 /** Reconstruct executed trade prices from the market's recent transactions. */
