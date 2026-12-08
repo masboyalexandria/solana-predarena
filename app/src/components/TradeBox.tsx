@@ -155,7 +155,7 @@ export default function TradeBox({
       if (data?.faucet?.body?.ok) {
         setFundMsg(`Test funds landed: ${data.faucet.body.amount ?? 1000} mUSDC + devnet SOL for fees.${gasNote}`);
       } else if (data?.usdcDripSig) {
-        setFundMsg(`Faucet is capped today — PredArena sent a 100 mUSDC starter drip instead. You can trade now.${gasNote}`);
+        setFundMsg(`Faucet is capped today — PredArena sent a 50 mUSDC starter drip instead. You can trade now.${gasNote}`);
       } else if (data?.faucet?.status === 429) {
         setFundMsg(`Faucet rate-limited (1 claim/hour per wallet). Try again shortly.${gasNote}`);
       } else {

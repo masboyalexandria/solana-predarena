@@ -1,0 +1,188 @@
+{
+  "at": "2026-12-09 03:23:58 WITA",
+  "purpose": "Restore builder mUSDC reserve so the judge starter-drip fallback works during pm-AMM faucet cap windows. Devnet test funds only; traction evidence (traction-2026-12-08.json) unchanged — these are later unwind trades by the same project wallets.",
+  "steps": [
+    {
+      "wallet": "burner0:CcJ6qA41",
+      "action": "transferToBuilder",
+      "amount": 0.795399,
+      "sig": "4b3pKWL6CF82ADWr9FKDQNoteA1ShoUTFrwszHQ6qv9ZxVC2An9yegXD46316t6XbpjpxrmjmRJF1LbBYvXJcoGe",
+      "at": "2026-12-09 03:24:03 WITA"
+    },
+    {
+      "wallet": "burner1:8ooJCsHW",
+      "action": "transferToBuilder",
+      "amount": 0.310377,
+      "sig": "2QaXDjAqaKot4fS33Y3u1e47mDttxQX3edWbDmK1LmzTwjzc313xWq8WsvfD7B8atZtYwSL1pfMmzy1vh2WGnEkc",
+      "at": "2026-12-09 03:24:31 WITA"
+    },
+    {
+      "wallet": "burner2:DrxPB3NH",
+      "action": "transferToBuilder",
+      "amount": 0.302859,
+      "sig": "21oiPozesKCkvsKxZhhjRGcaDsaXn6EbFaX5dhQWTnLmSuy7kH6cKrccFfvUjRofP7WMeQaUCfVwNvmNaFNv4j6K",
+      "at": "2026-12-09 03:24:32 WITA"
+    },
+    {
+      "wallet": "burner3:97NqX9TL",
+      "action": "transfer",
+      "amount": 0,
+      "at": "2026-12-09 03:24:33 WITA"
+    },
+    {
+      "wallet": "burner4:79Gik1Mk",
+      "action": "transfer",
+      "amount": 0,
+      "at": "2026-12-09 03:24:33 WITA"
+    },
+    {
+      "wallet": "burner5:9z9zS4kq",
+      "action": "transfer",
+      "amount": 0,
+      "at": "2026-12-09 03:24:33 WITA"
+    },
+    {
+      "wallet": "burner6:GyboNiQM",
+      "action": "transfer",
+      "amount": 0,
+      "at": "2026-12-09 03:24:33 WITA"
+    },
+    {
+      "wallet": "burner7:EaBTuBiZ",
+      "action": "transfer",
+      "amount": 0,
+      "at": "2026-12-09 03:24:33 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "sellYES",
+      "market": "Will the Fed cut rates in December 2026?",
+      "pda": "4agFD9gMMkMZQxnJQZY5LSf5wyzgQgisG3Eanj1J4Qeq",
+      "amount": 18.97273,
+      "quoteOut": 16.311276,
+      "sig": "3eZHRFkPdJ7qLLwgZ3WS8f3RhNZ799ghjv113JGZo8MwUjcJYDVjVWzxLx4ZMd42Q9gypXdiTj5TD1rSTUF7gD2b",
+      "at": "2026-12-09 03:24:36 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "skip-not-live",
+      "market": "Will SOL close above $100 before Dec 9?",
+      "status": "expired",
+      "pda": "EiDY19GUbML8geGuM6SFwZExqQLCkLEqeJvpNcrGaz7F",
+      "at": "2026-12-09 03:24:37 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "sellYES",
+      "market": "Will SOL close above $120 before Dec 25?",
+      "pda": "HWU8dYRcu5ej4sNKV6WphYHmVeak4wi58DfoYNuz5S8Y",
+      "amount": 33.654365,
+      "quoteOut": 15.120893,
+      "sig": "53oZVijdLXTH8gZNttCzSLwyAmMeTRPYkwiyTknhYAQJG7cUB49f76K8znpoGTVGXjjuFLdyG2qMDY7gkZHSNqTA",
+      "at": "2026-12-09 03:24:39 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "sellYES",
+      "market": "Will ETH outperform SOL through Dec 20?",
+      "pda": "Hb3YukRZGX94N1PYgXawpkRJJEkV42prZP15etmMvCSw",
+      "amount": 18.476419,
+      "quoteOut": 12.060216,
+      "sig": "3zRHbTbRagc7PUEa5pXZLDZy2eLDXxUw33QVXksC9hnptmedfdz3GmfCAyKzgwL8ncT1SZfU929ccV3VkDsL6P6K",
+      "at": "2026-12-09 03:24:48 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "sellNO",
+      "market": "Will BTC trade above $130,000 before Dec 25?",
+      "pda": "7MHTreDCKWSUKFZh3c6VrPW4GhJU3gKasDCcsCBkgCZn",
+      "amount": 18.664501,
+      "quoteOut": 11.491102,
+      "sig": "36UgCKwGG7vKPd9rgwRZsguirVZYa9QMwE6ex5uhtBceyxXhwAKbsnEYkujF1S1wzrd7c7aUfqqD2xcx8uArdg8X",
+      "at": "2026-12-09 03:24:51 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "skip-not-live",
+      "market": "Will BTC trade above $120,000 this week?",
+      "status": "expired",
+      "pda": "D5foWUXr9qoD3X3KKupJzehuMWj65DKkDn8vyi6yVaHb",
+      "at": "2026-12-09 03:24:52 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "sellYES",
+      "market": "BTC",
+      "pda": "BdiYNgTrAGrZwEHXDSQZSJzTR7cMLx2oGfpiVmwdgXEK",
+      "amount": 39.009701,
+      "quoteOut": 7.342636,
+      "sig": "2n3i2ugWUndDVSVZDEyQPv5PYBMdYHegLvGS1j3gtJMjSSRb5VbGmNoyUG5occ6fnKoApdKQgukKkR1dueoA8kQb",
+      "at": "2026-12-09 03:24:55 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "skip-not-live",
+      "market": "Will ETH outperform SOL over the next 7 days?",
+      "status": "expired",
+      "pda": "ByLnoRXGouxZSzyymbzxySUujhvmLFay9ee4e5feVaeP",
+      "at": "2026-12-09 03:24:55 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "sellYES",
+      "market": "Will Bitcoin dominance stay above 55% through Dec 20?",
+      "pda": "DAiEepoPFTcGk5ADzvtRqrxbsLTzVaj74wLJLzV6Vif8",
+      "amount": 17.478338,
+      "quoteOut": 9.55941,
+      "sig": "2aYNTajouaXxiywQ8nPGufjKfYLih6vh6ixsVXNzTKez3S73xTX4L3EJzCvffVzijaeM3vkEEGA1PxdzqsTUV3JP",
+      "at": "2026-12-09 03:24:58 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "sellYES",
+      "market": "SOL",
+      "pda": "A98knwAuNyaBedRybXeSFJCriwcj2ViUjVHJoBkBmqo9",
+      "amount": 33.094992,
+      "quoteOut": 4.629427,
+      "sig": "3LfoT3CLV4CxuGynn4nvmkBCJFvUBdrUeBS3QKUbNDNfYbuMjph8kvxJC4xFvbTdcriQjYtWHzqEMKppoTBZhaBb",
+      "at": "2026-12-09 03:25:01 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "sellYES",
+      "market": "ETH",
+      "pda": "AXv2U9AtfT82H7gQwuu2FVhGFQqtSMKS5hpxUfBQGSq3",
+      "amount": 26.153496,
+      "quoteOut": 3.61919,
+      "sig": "5GyCpE1t4FeNaqknP1ygg2iXZBtboScmgpkdBiTfPB1ZDXoUtiQaKqwsupP1F1Un6batv7NaPv5ubqupdFbPDWz5",
+      "at": "2026-12-09 03:25:05 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "sellYES",
+      "market": "HYPE",
+      "pda": "3oyiEwgv6qE8PUCcyV34B5ansX8THjs2vydfxh35wtdR",
+      "amount": 22.576286,
+      "quoteOut": 3.794264,
+      "sig": "5Hu9EWgcrBefXyC6zW9i4YakECnKHUf1WSNnN7155dLQWEC5aJxpjavF3HLRPvucuYuWQdiv3LZ2KLAEi7pQM29d",
+      "at": "2026-12-09 03:25:09 WITA"
+    },
+    {
+      "wallet": "builder",
+      "action": "skip-not-live",
+      "market": "BTC",
+      "status": "expired",
+      "pda": "C1EaBGVzn3iWhyLJ8t2BK4DDpTrfH9FH6hbLYQZY22fx",
+      "at": "2026-12-09 03:25:10 WITA"
+    }
+  ],
+  "failures": [],
+  "builderBefore": {
+    "sol": 2.2300106,
+    "usdc": 231.559345
+  },
+  "builderAfter": {
+    "sol": 2.2299656,
+    "usdc": 317.752749
+  }
+}

@@ -169,8 +169,8 @@ async function gasDrip(wallet: PublicKey): Promise<GasDripResult> {
 // ---- mUSDC starter drip (faucet-cap fallback) ------------------------------
 // The pm-AMM faucet has a global daily cap; when it is hit, a fresh burner
 // would get gas but no trading funds and the judge path dead-ends. The
-// builder wallet therefore backs a 100 mUSDC starter drip (enough for a
-// full judging session at the default 10 mUSDC trade size) whenever the
+// builder wallet therefore backs a 50 mUSDC starter drip (enough for a
+// several judging trades at the default 10 mUSDC trade size) whenever the
 // faucet did not fund the wallet. Guards: one drip per wallet per 10
 // minutes, max 8/day, builder keeps a 50 mUSDC reserve. The builder
 // re-claims the faucet (1 claim/hour) when its balance runs low, awaited
@@ -179,7 +179,7 @@ async function gasDrip(wallet: PublicKey): Promise<GasDripResult> {
 const lastUsdcDrip = new Map<string, number>();
 let usdcDripCount = 0;
 let usdcDripDay = "";
-const USDC_DRIP_AMOUNT = 100;
+const USDC_DRIP_AMOUNT = 50;
 
 async function usdcDrip(wallet: PublicKey): Promise<string | null> {
   const builder = await loadBuilder();
